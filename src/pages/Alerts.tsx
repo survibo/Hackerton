@@ -89,7 +89,6 @@ export function Alerts() {
               살펴보는 출처 {alerts.data.sources.length}곳
               <ChevronDown className="size-4 text-faint transition-transform group-open:rotate-180" />
             </summary>
-            <p className="text-[13px] text-faint">오른쪽은 마지막으로 확인한 때입니다.</p>
             <ul className="divide-y divide-line pb-3 pt-1">{alerts.data.sources.map((source) => <SourceRow key={source.id} source={source} />)}</ul>
           </details>
         </>

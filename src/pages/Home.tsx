@@ -16,7 +16,7 @@ import { useSettings, useSettingsReport } from '../lib/settings.js';
 const STEPS = [
   { title: '놓친 금액 확인', body: '자격이 됐는데 이미 마감된 보조금을 금액으로 보여드립니다.' },
   { title: '지금 신청할 공고', body: '접수 중인 공고를 조건별로 판정해 신청할 수 있는 것만 추립니다.' },
-  { title: '새 공고 알림', body: '자격이 되는 공고가 새로 뜨면 메일로 먼저 알려드립니다.' },
+  { title: '새 공고 알림', body: '자격이 되는 공고가 새로 뜨면 먼저 알려드립니다.' },
 ];
 
 function Onboarding() {

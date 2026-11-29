@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { Bookmark, Check, ChevronDown, CircleHelp, ExternalLink, Lock, X } from 'lucide-react';
-import { SUPPORT_TYPE, TRACK_STATUS, TRACK_STATUSES, VERDICT } from '../../shared/constants.js';
+import { FREE_DETAIL_COUNT, SUPPORT_TYPE, TRACK_STATUS, TRACK_STATUSES, VERDICT } from '../../shared/constants.js';
 import type { Check as CheckResult, ReportItem, RequirementState, TrackStatus, TrackedItem, Verdict } from '../../shared/types.js';
 import { useAuth } from '../lib/auth.js';
 import { formatDate, formatDday, formatSupport } from '../lib/format.js';
@@ -68,7 +68,7 @@ export function TrackControl({ noticeId, status }: { noticeId: string; status: T
         </select>
       )}
       <button type="button" aria-pressed={Boolean(status)} disabled={track.isPending}
-        onClick={() => (status ? change(null, '내 공고에서 뺐습니다') : change(TRACK_STATUS.WATCHING, '내 공고에 저장했습니다. 마감 전에 알려드릴게요.'))}
+        onClick={() => (status ? change(null, '내 공고에서 뺐습니다') : change(TRACK_STATUS.WATCHING, '내 공고에 저장했습니다'))}
         className={`btn btn-sm ${status ? 'bg-brand-50 text-brand-700 hover:bg-brand-100' : 'bg-fill text-body hover:bg-line'}`}>
         <Bookmark className="size-4" fill={status ? 'currentColor' : 'none'} /> {status ? '저장됨' : '저장'}
       </button>
@@ -184,7 +184,7 @@ export function NoticeCard({ item, trackStatus, defaultOpen = false }: { item: I
           {locked && (
             <p className="mb-1 mt-2 flex items-start gap-2 rounded-xl bg-brand-50 px-3.5 py-2.5 text-sm text-brand-900">
               <Lock className="mt-0.5 size-4 shrink-0" />
-              <span>무료 플랜은 목록마다 앞의 3건만 판정 근거를 보여드립니다. <Link to="/pricing" className="font-semibold underline">요금 보기</Link></span>
+              <span>무료 플랜은 목록마다 앞의 {FREE_DETAIL_COUNT}건만 판정 근거를 보여드립니다. <Link to="/pricing" className="font-semibold underline">요금 보기</Link></span>
             </p>
           )}
           <ul className="divide-y divide-line">
@@ -203,7 +203,6 @@ export function NoticeCard({ item, trackStatus, defaultOpen = false }: { item: I
               </dl>
             </div>
           )}
-          {verdict !== VERDICT.PASS && <p className="border-t border-line py-3 text-xs text-faint">확인하지 못한 조건은 공고 원문에서 직접 확인해 주세요.</p>}
         </div>
       )}
     </article>

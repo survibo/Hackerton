@@ -83,7 +83,7 @@ export function Pricing() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader title="요금" description="놓친 금액과 판정 결과는 무료로 볼 수 있습니다. 유료 플랜은 모든 공고의 판정 근거를 보여드립니다." />
+      <PageHeader title="요금" />
       {returned && userId && (plan === 'paid' ? (
         <p className="mb-4 rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900" role="status">
           결제해 주셔서 감사합니다. {email && <strong className="font-semibold">{email}</strong>} 계정에 유료 플랜을 적용했습니다.

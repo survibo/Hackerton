@@ -18,8 +18,8 @@ const SECTIONS = [
     title: '접수 중',
     tabs: [
       { key: 'open', label: '신청 가능', description: '모든 조건을 충족하고 지금 접수 중인 공고입니다.' },
-      { key: 'needsCheck', label: '확인 필요', description: '확인하지 못한 조건이 남았습니다. 카드에서 조건에 답하면 신청 가능 여부가 정해집니다.' },
-      { key: 'nearOpen', label: '아깝게 미충족', description: '조건 하나만 어긋난, 지금 접수 중인 자금 지원입니다. 기준 해석에 여지가 있을 수 있으니 신청 전에 주관기관에 문의해 보세요.' },
+      { key: 'needsCheck', label: '확인 필요', description: '확인하지 못한 조건이 남은 공고입니다. 카드에서 조건에 답하면 정해집니다.' },
+      { key: 'nearOpen', label: '아깝게 미충족', description: '조건 하나만 어긋난, 지금 접수 중인 자금 지원입니다.' },
     ],
   },
   {
@@ -27,9 +27,9 @@ const SECTIONS = [
     title: '마감',
     tabs: [
       { key: 'missedFunding', label: '놓친 지원금', description: '모든 조건을 충족했지만 이미 마감된, 돈이 지급되는 지원입니다.' },
-      { key: 'missedConditional', label: '조건부', description: '마감된 자금 지원 중 확인하지 못한 조건이 남은 공고입니다. 내 조건의 추가 조건에 답하면 정리됩니다.' },
+      { key: 'missedConditional', label: '조건부', description: '마감된 자금 지원 중 확인하지 못한 조건이 남은 공고입니다.' },
       { key: 'missedOther', label: '비현금', description: '마감된 교육·공간·행사 등 비현금 지원입니다.' },
-      { key: 'nearMiss', label: '조건 하나 차이', description: '조건 하나만 달라서 대상이 아니었던 자금 지원입니다. 무엇이 달랐는지 보여드립니다.' },
+      { key: 'nearMiss', label: '조건 하나 차이', description: '조건 하나만 달라서 대상이 아니었던 자금 지원입니다.' },
     ],
   },
 ] as const satisfies readonly { key: string; title: string; tabs: readonly Tab[] }[];

@@ -21,7 +21,7 @@ export function My() {
     return (
       <>
         <PageHeader title="내 공고" />
-        <LoginRequired title="관심 있는 공고를 저장해 두세요">로그인하면 공고를 저장하고, 마감 7일 전과 1일 전에 메일로 알려드립니다.</LoginRequired>
+        <LoginRequired title="관심 있는 공고를 저장해 두세요">로그인하면 공고를 저장하고, 마감 7일 전과 1일 전에 알려드립니다.</LoginRequired>
       </>
     );
   }
