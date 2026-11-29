@@ -57,7 +57,7 @@ function Switch({ label, on, disabled, onChange }: { label: string; on: boolean;
   );
 }
 
-const PUSH_STEPS = ['휴대폰에 ntfy 앱을 설치합니다 (Android · iOS 무료).', '앱에서 ‘구독 추가’를 누르고 아래 주소의 마지막 부분(토픽)을 붙여 넣습니다.', '‘테스트 알림 보내기’로 알림이 오는지 확인합니다.'];
+const PUSH_STEPS = ['휴대폰에 ntfy 앱을 설치합니다 (Android · iOS 무료).', '앱에서 ‘주제 구독하기’를 누르고 아래 주소의 마지막 부분(주제 이름)을 붙여 넣습니다. Android는 ‘앱에서 바로 구독’을 누르면 됩니다.', '‘테스트 알림 보내기’로 알림이 오는지 확인합니다.'];
 
 /** 푸시 알림(ntfy). 켜면 이 계정만의 구독 주소가 생긴다. */
 function PushSetting({ pushUrl }: { pushUrl: string | null }) {
@@ -67,7 +67,7 @@ function PushSetting({ pushUrl }: { pushUrl: string | null }) {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(topic);
-      showToast('토픽을 복사했습니다');
+      showToast('주제 이름을 복사했습니다');
     } catch {
       showToast('복사하지 못했습니다. 직접 선택해 복사해 주세요.');
     }
@@ -96,7 +96,8 @@ function PushSetting({ pushUrl }: { pushUrl: string | null }) {
           </ol>
           <p className="mt-4 select-all break-all rounded-xl bg-fill px-4 py-3 font-mono text-[13px] text-body">{pushUrl}</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <button className="btn-ghost btn-sm" onClick={copy}><Copy className="size-4" /> 토픽 복사</button>
+            <a className="btn-ghost btn-sm" href={pushUrl.replace(/^https:\/\//, 'ntfy://')}>앱에서 바로 구독</a>
+            <button className="btn-ghost btn-sm" onClick={copy}><Copy className="size-4" /> 주제 이름 복사</button>
             <a className="btn-ghost btn-sm" href={pushUrl} target="_blank" rel="noreferrer">브라우저에서 열기 <ExternalLink className="size-3.5" /></a>
             <button className="btn-primary btn-sm" disabled={test.isPending}
               onClick={() => test.mutate(undefined, { onSuccess: () => showToast('테스트 알림을 보냈습니다'), onError: fail })}>
