@@ -86,7 +86,7 @@ export async function probeBoard(target: BoardTarget) {
   const response = await fetch(target.url, { headers: { 'user-agent': USER_AGENT }, signal: AbortSignal.timeout(15_000) });
   const html = await response.text();
   const posts = parseBoard(html, target);
-  return { status: response.status, page: describePage(html), posts: posts.length, first: posts[0]?.title ?? null, head: posts.length ? undefined : html.slice(0, 1500) };
+  return { status: response.status, url: response.url, redirected: response.redirected, page: describePage(html), posts: posts.length, first: posts[0]?.title ?? null, head: posts.length ? undefined : html.slice(0, 1500) };
 }
 
 export async function fetchHtml(url: string): Promise<string> {

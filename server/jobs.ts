@@ -23,6 +23,7 @@ const BOARDS_PER_RUN = 3; //     한 번에 확인하는 게시판 수 (확인�
 const POSTS_PER_BOARD = 3; //    게시판 하나에서 한 번에 추출하는 새 글 수
 const FRESH_DAYS = 2; //         접수 시작이 이보다 오래된 공고는 뒤늦게 수집된 것으로 보고 메일을 보내지 않는다
 const MAX_SEEN_IDS = 1000;
+const LIST_ATTEMPTS = 3; //      게시판 목록에서 글을 못 찾았을 때 다시 받아 보는 횟수 (처음 포함)
 
 /** 한국 시간 기준 오늘 (YYYY-MM-DD) */
 export const today = () => new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
@@ -97,8 +98,14 @@ const shortHash = (text: string) => createHash('sha1').update(text).digest('hex'
  * 처음 확인하는 게시판은 최신 글 몇 건만 메일 없이 수집하고, 나머지 기존 글은 본 것으로 친다.
  */
 async function checkBoard(target: BoardTarget, state: SourceState | undefined): Promise<number> {
-  const html = await fetchHtml(target.url);
-  const posts = parseBoard(html, target);
+  // 일부 기관(TIPA)은 가끔 목록 대신 다른 페이지(영문 메인)를 준다. 글이 안 잡히면 잠깐 뒤 다시 받아 본다.
+  let html = '';
+  let posts: ReturnType<typeof parseBoard> = [];
+  for (let attempt = 0; attempt < LIST_ATTEMPTS && posts.length === 0; attempt += 1) {
+    if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 1_500));
+    html = await fetchHtml(target.url);
+    posts = parseBoard(html, target);
+  }
   // 글이 하나도 안 잡히면 본 것으로 기록하지 않는다. 빈 기준선이 남으면 다음에 기존 글이 전부 새 글로 잡힌다.
   if (posts.length === 0) throw new Error(`글 목록을 찾지 못했습니다 (페이지 구조가 바뀌었거나 접근이 막혔습니다). ${describePage(html)}`);
   const isFirstVisit = !state?.seenIds;
