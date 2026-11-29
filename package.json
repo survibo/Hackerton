@@ -1,0 +1,20 @@
+{
+  "name": "missed-grants",
+  "version": "1.0.0",
+  "description": "예비·초기 창업자가 자격이 되는데도 놓친 지원사업을 금액으로 보여주고, 새 공고가 뜨면 자격을 판정해서 먼저 알려주는 서비스. 아이디어 경진대회 시연용 웹앱이다.",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test",
+    "start": "node --env-file=.env src/server.js",
+    "collect": "node --env-file=.env scripts/build-notices.js",
+    "reset": "node -e \"for (const f of ['data/board.json','data/watch-state.json']) require('fs').rmSync(f,{force:true})\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "cheerio": "^1.2.0",
+    "express": "^5.3.0"
+  }
+}
