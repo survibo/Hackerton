@@ -74,10 +74,20 @@ export interface ReportItem extends Judgement {
   daysLeft: number;
   /** 같은 사업의 차수 공고를 묶은 건수 */
   rounds?: number;
-  /** 조건 하나 차이로 미충족인 경우 그 항목 */
-  gap?: { name: string; reason: string | null };
+  /** 조건 하나 차이로 미충족인 경우 그 항목. reason·margin·close는 무료 플랜에서 가려지면 null. */
+  gap?: Gap;
   /** 무료 플랜에서 판정 근거가 가려진 항목 */
   locked?: boolean;
+}
+
+/** 하나만 어긋난 조건과 그 정도 */
+export interface Gap {
+  name: string;
+  reason: string | null;
+  /** 얼마나 어긋났는지. 예: "기준(3년 미만)을 1년 이내로 넘음". 지역·업종처럼 정도를 잴 수 없으면 null */
+  margin: string | null;
+  /** 근소한 차이인지 (업력 1년 이내, 나이 2세 이내, 예비창업자가 창업만 하면 되는 경우) */
+  close: boolean | null;
 }
 
 export interface Totals {
@@ -111,7 +121,7 @@ export interface Headline {
   biggest?: HeadlineBrief;
 }
 
-export type ReportGroupKey = 'missedFunding' | 'missedConditional' | 'missedOther' | 'open' | 'needsCheck' | 'nearMiss';
+export type ReportGroupKey = 'missedFunding' | 'missedConditional' | 'missedOther' | 'open' | 'needsCheck' | 'nearOpen' | 'nearMiss';
 
 export interface Report extends Record<ReportGroupKey, ReportGroup> {
   asOf: string;

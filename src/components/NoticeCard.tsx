@@ -152,9 +152,16 @@ export function NoticeCard({ item, trackStatus, defaultOpen = false }: { item: I
       </p>
       {support && <p className={`mt-2.5 tabular-nums ${cash ? 'text-[17px] font-bold text-brand-600' : 'text-sm font-medium text-body'}`}>{support}</p>}
       {gap && (
-        <p className="mt-3 rounded-xl bg-amber-50 px-3.5 py-2.5 text-sm text-amber-900">
-          <strong className="font-semibold">{gap.name}</strong>만 달랐습니다{gap.reason ? ` — ${gap.reason}` : ''}
-        </p>
+        <div className="mt-3 rounded-xl bg-amber-50 px-3.5 py-2.5 text-sm text-amber-900">
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span><strong className="font-semibold">{gap.name}</strong>만 어긋났습니다</span>
+            {gap.close && <span className="rounded-md bg-amber-200/70 px-1.5 py-0.5 text-xs font-bold leading-none">근소한 차이</span>}
+            {gap.margin && <span className="font-semibold">{gap.margin}</span>}
+          </p>
+          {gap.reason
+            ? <p className="mt-1 text-[13px] text-amber-900/80">{gap.reason}</p>
+            : <p className="mt-1 text-[13px] text-amber-900/80">무엇이 얼마나 어긋났는지는 <Link to="/pricing" className="font-semibold underline">유료 플랜</Link>에서 볼 수 있습니다.</p>}
+        </div>
       )}
       <CheckChips checks={checks} />
 

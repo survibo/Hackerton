@@ -34,6 +34,51 @@ export function ageBandOf(age: number): string {
 
 const normalize = (text: string) => text.replace(/\s+/g, '');
 
+/** 미충족인 조건이 기준에서 얼마나 벗어났는지 */
+export interface Margin { margin: string; close: boolean }
+
+const CLOSE_YEARS = 1;
+const CLOSE_AGE = 2;
+
+/**
+ * 업력이 대상 구간에서 얼마나 벗어났는지. 공고의 구간이 연 단위라서 "몇 년 이내"까지만 말한다.
+ * 예비창업자인데 창업기업만 대상이면 창업하면 풀리는 차이로 본다.
+ */
+export function stageMargin(yearsInBusiness: number, allowed: string[]): Margin | null {
+  const list = allowed.map(normalize);
+  const tiers = STAGE_TIERS.map((tier, index) => ({ ...tier, from: STAGE_TIERS[index - 1]?.under ?? 0 })).filter((tier) => list.includes(tier.label));
+  if (tiers.length === 0) return null; // 예비창업자만 대상이거나 알 수 없는 표기
+  if (yearsInBusiness < 0) return { margin: '사업자 등록을 하면 대상 업력이 됨', close: true };
+
+  const limit = Math.max(...tiers.map((tier) => tier.under));
+  if (yearsInBusiness >= limit) {
+    const within = Math.floor(yearsInBusiness - limit) + 1;
+    return { margin: `기준(${limit}년 미만)을 ${within}년 이내로 넘음`, close: within <= CLOSE_YEARS };
+  }
+  const starts = tiers.map((tier) => tier.from).filter((from) => from > yearsInBusiness);
+  if (starts.length === 0) return null;
+  const from = Math.min(...starts);
+  const within = Math.ceil(from - yearsInBusiness);
+  return { margin: `기준(${from}년 이상)까지 ${within}년 이내 남음`, close: within <= CLOSE_YEARS };
+}
+
+const AGE_RANGES = [
+  { label: '만 20세 미만', min: -Infinity, max: 19 },
+  { label: '만 20세 이상 ~ 만 39세 이하', min: 20, max: 39 },
+  { label: '만 40세 이상', min: 40, max: Infinity },
+].map((range) => ({ ...range, label: normalize(range.label) }));
+
+/** 대표 나이가 대상 연령대에서 몇 살 벗어났는지 (가장 가까운 연령대 기준) */
+export function ageMargin(age: number, allowed: string[]): Margin | null {
+  const list = allowed.map(normalize);
+  const nearest = AGE_RANGES.filter((range) => list.includes(range.label))
+    .map((range) => (age > range.max ? { years: age - range.max, text: `상한(만 ${range.max}세)보다 ${age - range.max}세 많음` }
+      : { years: range.min - age, text: `하한(만 ${range.min}세)보다 ${range.min - age}세 적음` }))
+    .filter((gap) => gap.years > 0)
+    .sort((a, b) => a.years - b.years)[0];
+  return nearest ? { margin: nearest.text, close: nearest.years <= CLOSE_AGE } : null;
+}
+
 function checkMembership(
   name: string,
   allowed: string[] | null | undefined,

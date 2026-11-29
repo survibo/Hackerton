@@ -1,7 +1,7 @@
 // 공고 목록: 접수 중 / 마감으로 먼저 나누고, 그 안에서 판정 결과별로 본다.
 import { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router';
-import { Search } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router';
+import { Lock, Search } from 'lucide-react';
 import { SUPPORT_TYPES } from '../../shared/constants.js';
 import type { ReportGroup, ReportGroupKey, ReportItem } from '../../shared/types.js';
 import { ProfileBar } from '../components/Conditions.js';
@@ -19,6 +19,7 @@ const SECTIONS = [
     tabs: [
       { key: 'open', label: '신청 가능', description: '모든 조건을 충족하고 지금 접수 중인 공고입니다.' },
       { key: 'needsCheck', label: '확인 필요', description: '확인하지 못한 조건이 남았습니다. 카드에서 조건에 답하면 신청 가능 여부가 정해집니다.' },
+      { key: 'nearOpen', label: '아깝게 미충족', description: '조건 하나만 어긋난, 지금 접수 중인 자금 지원입니다. 기준 해석에 여지가 있을 수 있으니 신청 전에 주관기관에 문의해 보세요.' },
     ],
   },
   {
@@ -34,6 +35,41 @@ const SECTIONS = [
 ] as const satisfies readonly { key: string; title: string; tabs: readonly Tab[] }[];
 type SectionKey = (typeof SECTIONS)[number]['key'];
 const PAGE_SIZE = 20;
+const NEAR_TABS: ReportGroupKey[] = ['nearOpen', 'nearMiss'];
+const GAP_NAMES = ['업력', '대표 나이', '업종', '지역'];
+
+/** 조건 하나 차이 목록을 어긋난 조건별로 추린다 (유료 플랜). 무료 플랜에는 무엇을 할 수 있는지만 알린다. */
+function GapFilter({ items, paid, name, onName, closeOnly, onCloseOnly }: {
+  items: ReportItem[]; paid: boolean; name: string; onName: (name: string) => void; closeOnly: boolean; onCloseOnly: (on: boolean) => void;
+}) {
+  if (!paid) {
+    return (
+      <p className="flex items-start gap-2 rounded-2xl bg-brand-50 px-4 py-3 text-sm text-brand-900">
+        <Lock className="mt-0.5 size-4 shrink-0" />
+        <span>유료 플랜은 무엇이 얼마나 어긋났는지 보여주고, 업력·업종처럼 어긋난 조건별로 골라 볼 수 있습니다. <Link to="/pricing" className="font-semibold underline">요금 보기</Link></span>
+      </p>
+    );
+  }
+  const count = (gapName: string) => items.filter((item) => item.gap?.name === gapName).length;
+  const closeCount = items.filter((item) => item.gap?.close).length;
+  const pill = (selected: boolean) => `shrink-0 rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${selected ? 'bg-brand-600 text-white' : 'bg-white text-muted shadow-card hover:text-ink'}`;
+  return (
+    <div className="-mx-4 flex items-center gap-1.5 overflow-x-auto px-4 [scrollbar-width:none]" role="group" aria-label="어긋난 조건">
+      <span className="shrink-0 pr-1 text-[13px] font-medium text-muted">어긋난 조건</span>
+      <button type="button" aria-pressed={name === ''} className={pill(name === '')} onClick={() => onName('')}>전체</button>
+      {GAP_NAMES.filter((gapName) => count(gapName) > 0).map((gapName) => (
+        <button key={gapName} type="button" aria-pressed={name === gapName} className={pill(name === gapName)} onClick={() => onName(gapName)}>
+          {gapName} <span className={`tabular-nums ${name === gapName ? 'text-white/70' : 'text-faint'}`}>{count(gapName)}</span>
+        </button>
+      ))}
+      {closeCount > 0 && (
+        <button type="button" aria-pressed={closeOnly} className={`${pill(closeOnly)} ml-2`} onClick={() => onCloseOnly(!closeOnly)}>
+          근소한 차이만 <span className={`tabular-nums ${closeOnly ? 'text-white/70' : 'text-faint'}`}>{closeCount}</span>
+        </button>
+      )}
+    </div>
+  );
+}
 
 const SORTS = {
   default: { label: '추천순', order: null },
@@ -60,30 +96,40 @@ export function Notices() {
   const [supportType, setSupportType] = useState('');
   const [sort, setSort] = useState<SortKey>('default');
   const [shown, setShown] = useState(PAGE_SIZE);
+  const [gapName, setGapName] = useState('');
+  const [closeOnly, setCloseOnly] = useState(false);
   const data = report.data;
   const group = data?.[active.key];
+  const near = NEAR_TABS.includes(active.key);
+  const paid = data?.plan === 'paid';
 
   const items = useMemo(() => {
     if (!group) return [];
     const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    const matched = group.items.filter(({ notice }) => {
+    const matched = group.items.filter(({ notice, gap }) => {
       if (supportType && notice.supportType !== supportType) return false;
+      if (near && paid && gapName && gap?.name !== gapName) return false;
+      if (near && paid && closeOnly && !gap?.close) return false;
       const text = `${notice.title} ${notice.org ?? ''} ${notice.source}`.toLowerCase();
       return words.every((word) => text.includes(word));
     });
     const order = SORTS[sort].order;
     return order ? [...matched].sort(order) : matched;
-  }, [group, query, supportType, sort]);
-  const filtered = Boolean(query.trim() || supportType);
+  }, [group, query, supportType, sort, near, paid, gapName, closeOnly]);
+  const filtered = Boolean(query.trim() || supportType || (near && paid && (gapName || closeOnly)));
   const summary = group && groupSummary(group);
 
   const selectTab = (key: ReportGroupKey) => {
     setParams({ tab: key }, { replace: true });
     setShown(PAGE_SIZE);
+    setGapName('');
+    setCloseOnly(false);
   };
   const resetFilters = () => {
     setQuery('');
     setSupportType('');
+    setGapName('');
+    setCloseOnly(false);
     setShown(PAGE_SIZE);
   };
   const sectionCount = (tabs: readonly Tab[]) => (data ? tabs.reduce((sum, tab) => sum + data[tab.key].count, 0) : undefined);
@@ -126,6 +172,10 @@ export function Notices() {
                 {Object.entries(SORTS).map(([key, { label }]) => <option key={key} value={key}>{label}</option>)}
               </select>
             </div>
+          )}
+          {near && group.items.length > 0 && (
+            <GapFilter items={group.items} paid={paid} name={gapName} closeOnly={closeOnly}
+              onName={(name) => { setGapName(name); setShown(PAGE_SIZE); }} onCloseOnly={(on) => { setCloseOnly(on); setShown(PAGE_SIZE); }} />
           )}
           {filtered && items.length > 0 && (
             <p className="px-1 text-[13px] text-muted">

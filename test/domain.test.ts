@@ -2,7 +2,7 @@
 import { expect, test } from 'vitest';
 import { TRACK_STATUS, VERDICT } from '../shared/constants.js';
 import type { Conditions, Notice, SupportType } from '../shared/types.js';
-import { judge, stageOf } from '../server/domain/eligibility.js';
+import { ageMargin, judge, stageMargin, stageOf } from '../server/domain/eligibility.js';
 import { buildReport, programKey, redactForFreePlan, withoutItems } from '../server/domain/report.js';
 import { createRequirementResolver } from '../server/domain/requirements.js';
 import { dueReminders } from '../server/domain/tracking.js';
@@ -103,8 +103,27 @@ test('리포트: 조건 하나 차이는 미충족이 하나뿐인 자금 지원
     notice('c', '2026-12-20', 10_000_000, { ...clear, regions: ['부산'] }, '비현금'),
     notice('d', '2026-12-20', 10_000_000, { ...clear, forStartups: false }),
   ], TODAY, 365);
-  expect(report.nearMiss.items.map((item) => item.notice.id)).toEqual(['a']);
-  expect(report.nearMiss.items[0].gap?.name).toBe('지역');
+  expect(report.nearOpen.items.map((item) => item.notice.id)).toEqual(['a']);
+  expect(report.nearOpen.items[0].gap).toMatchObject({ name: '지역', margin: null, close: false });
+  expect(report.nearMiss.count).toBe(0); // 접수 중인 공고는 마감 쪽에 넣지 않는다
+});
+
+test('조건 하나 차이: 업력과 나이는 얼마나 벗어났는지 재고, 근소한 차이를 앞에 둔다', () => {
+  expect(stageMargin(2, ['1년미만', '2년미만'])).toEqual({ margin: '기준(2년 미만)을 1년 이내로 넘음', close: true });
+  expect(stageMargin(6, ['1년미만', '2년미만', '3년미만'])).toMatchObject({ close: false });
+  expect(stageMargin(2, ['5년미만', '7년미만'])).toEqual({ margin: '기준(3년 이상)까지 1년 이내 남음', close: true });
+  expect(stageMargin(-1, ['1년미만'])).toMatchObject({ close: true }); // 창업하면 풀린다
+  expect(stageMargin(3, ['예비창업자'])).toBeNull();
+  expect(ageMargin(41, ['만 20세 이상 ~ 만 39세 이하'])).toEqual({ margin: '상한(만 39세)보다 2세 많음', close: true });
+  expect(ageMargin(34, ['만 40세 이상'])).toMatchObject({ margin: '하한(만 40세)보다 6세 적음', close: false });
+
+  const report = buildReport(junho, [
+    notice('지역이 다름', '2026-12-05', 10_000_000, { ...clear, regions: ['부산'] }),
+    notice('업력을 조금 넘음', '2026-12-20', 10_000_000, { ...clear, stages: ['1년미만', '2년미만'] }),
+  ], TODAY);
+  expect(report.nearOpen.items.map((item) => item.notice.id)).toEqual(['업력을 조금 넘음', '지역이 다름']);
+  const free = redactForFreePlan(report, 0);
+  expect(free.nearOpen.items[0].gap).toEqual({ name: '업력', reason: null, margin: null, close: null });
 });
 
 test('무료 플랜은 목록마다 앞의 3건만 판정 근거를 내려주고, 요약은 건수를 유지한다', () => {

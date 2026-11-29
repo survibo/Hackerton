@@ -164,9 +164,12 @@ function Dashboard() {
         <div className={`space-y-4 transition-opacity ${report.isPlaceholderData ? 'opacity-50' : ''}`}>
           <Headline report={data} />
 
-          <div className="grid grid-cols-2 gap-3 sm:gap-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
             <Stat to="/notices?tab=open" label="지금 신청 가능" value={data.open.count} hint="모든 조건 충족" accent />
             <Stat to="/notices?tab=needsCheck" label="확인 필요" value={data.needsCheck.count} hint="조건에 답하면 정해져요" />
+            <div className="col-span-2 sm:col-span-1">
+              <Stat to="/notices?tab=nearOpen" label="아깝게 미충족" value={data.nearOpen.count} hint="조건 하나만 어긋난 접수 중 공고" />
+            </div>
           </div>
 
           {tracked.length > 0 && (

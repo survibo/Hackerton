@@ -24,7 +24,8 @@ const PAID = [
   '무료 플랜의 모든 기능',
   '모든 공고의 조건별 판정 근거',
   '금액·대상·업종의 공고 원문 근거 문장',
-  '조건 하나 차이 공고에서 무엇이 달랐는지',
+  '조건 하나 차이 공고에서 무엇이 얼마나 어긋났는지',
+  '어긋난 조건별 필터 (업력·나이·업종·지역, 근소한 차이만)',
 ];
 
 function PlanCard({ name, price, note, features, current, highlighted = false, action }: {

@@ -1,7 +1,7 @@
 // 놓친 금액 리포트: 판정 결과를 접수 중(신청 가능 / 확인 필요)과 마감(놓친 지원금 / 조건부로 놓침 / 놓친 기회)으로 나누고 금액을 집계한다.
 import { EXTRA_CHECK, FREE_DETAIL_COUNT, SUPPORT_TYPE, VERDICT, WINDOW_DAYS } from '../../shared/constants.js';
-import type { Headline, Judgement, Notice, Profile, Report, ReportGroup, ReportGroupKey, ReportItem, SupportType, Totals } from '../../shared/types.js';
-import { judge, type RequirementResolver } from './eligibility.js';
+import type { Gap, Headline, Judgement, Notice, Profile, Report, ReportGroup, ReportGroupKey, ReportItem, SupportType, Totals } from '../../shared/types.js';
+import { ageMargin, judge, stageMargin, type RequirementResolver } from './eligibility.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DAYS_PER_YEAR = 365;
@@ -82,10 +82,8 @@ type Order = (a: ReportItem, b: ReportItem) => number;
 const isGrant = (item: ReportItem) => item.notice.supportType === SUPPORT_TYPE.GRANT;
 // 보조금을 먼저, 그 안에서는 금액이 큰 순서로.
 const byGrantThenAmount: Order = (a, b) => Number(isGrant(b)) - Number(isGrant(a)) || amountOf(b) - amountOf(a);
-// 아직 접수 중인 것을 먼저(마감 임박순), 그다음 마감된 것을 금액이 큰 순서로.
-const byOpenThenAmount: Order = (a, b) =>
-  Number(b.daysLeft >= 0) - Number(a.daysLeft >= 0)
-  || (a.daysLeft >= 0 ? a.daysLeft - b.daysLeft : amountOf(b) - amountOf(a));
+// 조건 하나 차이: 근소한 차이를 먼저 보여준다.
+const byCloseGap: Order = (a, b) => Number(b.gap?.close ?? false) - Number(a.gap?.close ?? false);
 // 접수 중인 공고: 돈이 오가는 지원을 먼저, 그 안에서는 마감이 가까운 순서로.
 const byCashThenDeadline: Order = (a, b) => Number(isCashSupport(b.notice)) - Number(isCashSupport(a.notice)) || a.daysLeft - b.daysLeft;
 const byDeadlineDesc: Order = (a, b) => b.daysLeft - a.daysLeft;
@@ -100,12 +98,18 @@ const NOT_ADJUSTABLE = ['신청 대상', EXTRA_CHECK];
  * 조건 하나 차이: 미충족이 정확히 하나이고 나머지 기본 조건은 모두 충족한 경우, 그 미충족 항목을 돌려준다.
  * 폭넓게 찾아보려는 사용자에게 "무엇이 달라서 안 됐는지"를 보여주기 위한 것이다.
  */
-function singleGapOf(judgement: Judgement) {
+function singleGapOf(judgement: Judgement, profile: Profile, notice: Notice): Gap | null {
   const failed = judgement.checks.filter((check) => check.verdict === VERDICT.FAIL);
   if (failed.length !== 1 || NOT_ADJUSTABLE.includes(failed[0].name)) return null;
   const othersClear = judgement.checks.every((check) =>
     check === failed[0] || check.verdict === VERDICT.PASS || check.name === EXTRA_CHECK);
-  return othersClear ? { name: failed[0].name, reason: failed[0].reason } : null;
+  if (!othersClear) return null;
+  const { name, reason } = failed[0];
+  // 정도를 잴 수 있는 것은 업력과 나이뿐이다. 지역과 업종은 같거나 다르거나 둘 중 하나다.
+  const measured = name === '업력' ? stageMargin(profile.yearsInBusiness, notice.conditions.stages ?? [])
+    : name === '대표 나이' ? ageMargin(profile.ceoAge, notice.conditions.ageBands ?? [])
+    : null;
+  return { name, reason, margin: measured?.margin ?? null, close: measured?.close ?? false };
 }
 
 const grantAmount = (item: ReportItem) => (isGrant(item) ? amountOf(item) : 0);
@@ -161,7 +165,8 @@ export function buildReport(profile: Profile, notices: Notice[], asOf: string, w
   const missedFunding: ReportItem[] = []; //     마감 + 자격 충족 + 돈이 오가는 지원
   const missedConditional: ReportItem[] = []; // 마감 + 확인하지 못한 조건이 있음 + 돈이 오가는 지원
   const missedOther: ReportItem[] = []; //       마감 + 미충족이 아님 + 교육·공간·행사 등
-  const nearMiss: ReportItem[] = []; //          조건 하나만 달라서 미충족인, 돈이 오가는 지원 (접수 중과 마감 모두)
+  const nearOpen: ReportItem[] = []; //          접수 중 + 조건 하나만 달라서 미충족인, 돈이 오가는 지원
+  const nearMiss: ReportItem[] = []; //          마감 + 조건 하나만 달라서 미충족인, 돈이 오가는 지원
   let scanned = 0;
 
   for (const notice of notices) {
@@ -170,11 +175,12 @@ export function buildReport(profile: Profile, notices: Notice[], asOf: string, w
     if (daysLeft < -windowDays) continue; // 기간보다 전에 마감된 공고는 범위 밖
     scanned += 1;
 
-    const judgement = judge(profileAtDeadline(profile, daysLeft), notice.conditions, resolverFor(notice.id));
+    const profileThen = profileAtDeadline(profile, daysLeft);
+    const judgement = judge(profileThen, notice.conditions, resolverFor(notice.id));
     const item: ReportItem = { notice, daysLeft, ...judgement };
     if (judgement.verdict === VERDICT.FAIL) {
-      const gap = isCashSupport(notice) && singleGapOf(judgement);
-      if (gap) nearMiss.push({ ...item, gap });
+      const gap = isCashSupport(notice) && singleGapOf(judgement, profileThen, notice);
+      if (gap) (daysLeft >= 0 ? nearOpen : nearMiss).push({ ...item, gap });
     } else if (daysLeft >= 0) (judgement.verdict === VERDICT.PASS ? open : needsCheck).push(item);
     else if (!isCashSupport(notice)) missedOther.push(item);
     else (judgement.verdict === VERDICT.PASS ? missedFunding : missedConditional).push(item);
@@ -200,11 +206,12 @@ export function buildReport(profile: Profile, notices: Notice[], asOf: string, w
     missedOther: summarize(collapseRounds(missedOther).sort((a, b) => Number(b.verdict === VERDICT.PASS) - Number(a.verdict === VERDICT.PASS) || byDeadlineDesc(a, b))),
     open: summarize(collapseRounds(open).sort(byCashThenDeadline)), // 출처가 달라도 같은 사업이면 한 건
     needsCheck: summarize(collapseRounds(needsCheck).sort(byCashThenDeadline)),
-    nearMiss: summarize(collapseRounds(nearMiss).sort(byOpenThenAmount)),
+    nearOpen: summarize(collapseRounds(nearOpen).sort((a, b) => byCloseGap(a, b) || a.daysLeft - b.daysLeft)),
+    nearMiss: summarize(collapseRounds(nearMiss).sort((a, b) => byCloseGap(a, b) || amountOf(b) - amountOf(a))),
   };
 }
 
-const GROUPS: ReportGroupKey[] = ['missedFunding', 'missedConditional', 'missedOther', 'open', 'needsCheck', 'nearMiss'];
+const GROUPS: ReportGroupKey[] = ['missedFunding', 'missedConditional', 'missedOther', 'open', 'needsCheck', 'nearOpen', 'nearMiss'];
 
 function mapItems<T extends Report>(report: T, change: (items: ReportItem[], key: ReportGroupKey) => ReportItem[]): T {
   const changed = { ...report };
@@ -227,7 +234,7 @@ export function redactForFreePlan<T extends Report>(report: T, freeCount: number
     ...item,
     locked: true,
     checks: item.checks.map(({ name, verdict, requirements }) => ({ name, verdict, reason: null, ...(requirements ? { requirements } : {}) })),
-    ...(item.gap ? { gap: { name: item.gap.name, reason: null } } : {}),
+    ...(item.gap ? { gap: { name: item.gap.name, reason: null, margin: null, close: null } } : {}),
     notice: { ...item.notice, evidence: {} },
   })));
 }
