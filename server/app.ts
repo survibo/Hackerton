@@ -1,4 +1,5 @@
 // HTTP API. 라우트는 요청을 확인하고 domain·db·jobs를 이어 붙이기만 한다.
+import { randomBytes } from 'node:crypto';
 import { Hono, type Context } from 'hono';
 import { z } from 'zod';
 import { INDUSTRIES, REGIONS, TRACK_STATUS, TRACK_STATUSES, WINDOW_DAYS, WINDOW_OPTIONS } from '../shared/constants.js';
@@ -12,6 +13,7 @@ import { createRequirementResolver, requirementKey, sanitizeFacts } from './doma
 import { deadlineEntries, trackedItems, type Tracked } from './domain/tracking.js';
 import { parseEvent, verifySignature } from './groble.js';
 import { pollBizinfo, pollKstartup, sendReminders, today, watchBoards } from './jobs.js';
+import { pushSubscribeUrl, sendPush } from './notify.js';
 import { BIZINFO } from './sources/bizinfo.js';
 import { BOARD_TARGETS } from './sources/boards.js';
 import { KSTARTUP } from './sources/kstartup.js';
@@ -34,7 +36,11 @@ const meSchema = z.object({
   profile: profileSchema.optional(),
   facts: z.record(z.string(), z.unknown()).optional(),
   notifyEmail: z.boolean().optional(),
+  push: z.boolean().optional(),
 });
+
+// 푸시 토픽은 이름을 아는 사람이면 누구나 구독할 수 있어서, 추측할 수 없게 서버가 만든다.
+const newPushTopic = () => `grants-${randomBytes(16).toString('hex')}`;
 const trackSchema = z.object({ status: z.enum(TRACK_STATUSES).nullable() });
 const answerSchema = z.object({ requirement: z.string().trim().min(1).max(200), met: z.boolean().nullable() });
 
@@ -142,6 +148,7 @@ app.get('/me', async (c) => {
     facts: subscriber.facts,
     plan: subscriber.plan,
     notifyEmail: subscriber.notifyEmail,
+    pushUrl: subscriber.ntfyTopic ? pushSubscribeUrl(subscriber.ntfyTopic) : null,
     activity: {
       since,
       newAlerts,
@@ -161,8 +168,18 @@ app.put('/me', async (c) => {
     ...(body.profile ? { profile: body.profile } : {}),
     ...(body.facts ? { facts: sanitizeFacts(body.facts) } : {}),
     ...(body.notifyEmail !== undefined ? { notify_email: body.notifyEmail } : {}),
+    // 켤 때마다 새 토픽을 만든다. 껐다 켜면 예전 구독은 더 받지 못한다.
+    ...(body.push !== undefined ? { ntfy_topic: body.push ? newPushTopic() : null } : {}),
   });
   return c.json({ ok: true });
+});
+
+app.post('/me/push-test', async (c) => {
+  const subscriber = await subscriberOf(c);
+  if (!subscriber) return loginRequired(c);
+  if (!subscriber.ntfyTopic) return badRequest(c, '푸시 알림을 먼저 켜 주세요.');
+  const sent = await sendPush(subscriber.ntfyTopic, '놓친 지원금 찾기', '푸시 알림이 연결됐습니다. 자격이 되는 새 공고와 저장한 공고의 마감을 여기로 알려드립니다.', process.env.APP_URL);
+  return sent ? c.json({ ok: true }) : c.json({ error: '알림을 보내지 못했습니다. 잠시 뒤 다시 시도해 주세요.' }, 502);
 });
 
 // 그로블 결제 웹훅. 결제창 주소에 ?ref=<계정 id>를 붙여 보내면 결제 결과에 그 값이 실려 돌아온다.

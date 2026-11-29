@@ -59,4 +59,8 @@ export const useTrack = () => useAccountMutation(({ noticeId, status }: { notice
 export const useAnswer = () => useAccountMutation(({ noticeId, ...body }: AnswerRequest & { noticeId: string }) =>
   api(`/me/answers/${encodeURIComponent(noticeId)}`, { method: 'PUT', body }));
 
+export function usePushTest() {
+  return useMutation({ mutationFn: () => api('/me/push-test', { method: 'POST' }) });
+}
+
 export const useUpdateMe = () => useAccountMutation((body: MeUpdateRequest) => api('/me', { method: 'PUT', body }));

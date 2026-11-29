@@ -184,6 +184,8 @@ export interface MeResponse {
   facts: Record<string, boolean>;
   plan: Plan;
   notifyEmail: boolean;
+  /** 푸시 알림(ntfy)을 켰으면 구독할 주소, 껐으면 null */
+  pushUrl: string | null;
   activity: {
     /** 지난 방문 시각 (ISO) */
     since: string | null;
@@ -198,6 +200,8 @@ export interface MeUpdateRequest {
   profile?: Profile;
   facts?: Record<string, boolean>;
   notifyEmail?: boolean;
+  /** 푸시 알림을 켜거나 끈다. 켤 때마다 새 구독 주소가 만들어진다. */
+  push?: boolean;
 }
 
 /** PUT /api/me/tracked/:noticeId — status가 null이면 담은 것을 뺀다. 응답은 { ok: true } */

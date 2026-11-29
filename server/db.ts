@@ -112,6 +112,8 @@ export interface Subscriber {
   facts: Record<string, boolean>;
   plan: Plan;
   notifyEmail: boolean;
+  /** 푸시 알림(ntfy)을 켠 계정의 전용 토픽 */
+  ntfyTopic: string | null;
   lastVisitAt: string | null;
   previousVisitAt: string | null;
 }
@@ -123,6 +125,7 @@ const toSubscriber = (row: any): Subscriber => ({
   facts: row.facts ?? {},
   plan: row.plan,
   notifyEmail: row.notify_email,
+  ntfyTopic: row.ntfy_topic ?? null,
   lastVisitAt: row.last_visit_at,
   previousVisitAt: row.previous_visit_at,
 });
@@ -137,7 +140,7 @@ export async function ensureSubscriber(userId: string, email: string | null): Pr
 
 export async function updateSubscriber(
   userId: string,
-  change: Partial<{ profile: Profile; facts: Record<string, boolean>; notify_email: boolean; last_visit_at: string; previous_visit_at: string; plan: Plan; paid_order: string | null }>,
+  change: Partial<{ profile: Profile; facts: Record<string, boolean>; notify_email: boolean; ntfy_topic: string | null; last_visit_at: string; previous_visit_at: string; plan: Plan; paid_order: string | null }>,
 ): Promise<void> {
   unwrap(await db().from('profiles').update(change).eq('user_id', userId));
 }

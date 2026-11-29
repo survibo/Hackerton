@@ -13,7 +13,7 @@ import { createRequirementResolver } from './domain/requirements.js';
 import { dueReminders } from './domain/tracking.js';
 import { extractNotice, type RawNotice } from './extract/extractor.js';
 import { guardByTitle } from './extract/titleGuard.js';
-import { describeAmount, describeDeadline, DISCLAIMER, sendEmail } from './notify.js';
+import { describeAmount, describeDeadline, DISCLAIMER, sendEmail, sendPush } from './notify.js';
 import { BIZINFO, fetchNoticesSince as fetchOpenBizinfoNotices } from './sources/bizinfo.js';
 import { BOARD_TARGETS, extractBodyText, fetchHtml, looksLikeSupportNotice, parseBoard, type BoardTarget } from './sources/boards.js';
 import { fetchLatestNotices, KSTARTUP } from './sources/kstartup.js';
@@ -30,7 +30,7 @@ export const today = () => new Date(Date.now() + 9 * 3_600_000).toISOString().sl
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /**
- * 새 공고를 사용자마다 따로 판정해서 알림 내역에 남기고, 모든 조건을 충족한 사람에게만 메일을 보낸다.
+ * 새 공고를 사용자마다 따로 판정해서 알림 내역에 남기고, 모든 조건을 충족한 사람에게만 메일과 푸시를 보낸다.
  * 미충족인 사람에게는 아무것도 남기지 않는다.
  * @param silent 기존 글을 처음 수집할 때처럼, 내역에는 남기되 메일은 보내지 않는다
  */
@@ -45,10 +45,13 @@ export async function publishNotice(notice: Notice, { silent }: { silent: boolea
     if (verdict === VERDICT.FAIL) continue;
 
     const headline = [`자격 ${verdict}`, describeDeadline(notice.applyEnd, asOf), describeAmount(notice)].filter(Boolean).join(' · ');
-    const shouldMail = !silent && verdict === VERDICT.PASS && subscriber.notifyEmail && subscriber.email;
-    const notified = shouldMail
-      ? await sendEmail(subscriber.email!, `[놓친 지원금 찾기] ${headline}`, [notice.title, `출처: ${notice.source}`, notice.url, '', DISCLAIMER])
-      : false;
+    const shouldSend = !silent && verdict === VERDICT.PASS;
+    const [notified] = await Promise.all([
+      shouldSend && subscriber.notifyEmail && subscriber.email
+        ? sendEmail(subscriber.email, `[놓친 지원금 찾기] ${headline}`, [notice.title, `출처: ${notice.source}`, notice.url, '', DISCLAIMER])
+        : false,
+      shouldSend && subscriber.ntfyTopic ? sendPush(subscriber.ntfyTopic, headline, notice.title, notice.url) : false,
+    ]);
     alerts.push({ userId: subscriber.userId, source: notice.source, noticeTitle: notice.title, url: notice.url, headline, verdict, checks, notified });
   }
   await saveAlerts(alerts);
@@ -151,7 +154,7 @@ export async function watchBoards(): Promise<{ checked: string[]; added: number 
   return { checked: due.map((target) => target.id), added: added.reduce((sum, count) => sum + count, 0) };
 }
 
-/** 담아 두고 아직 신청하지 않은 공고의 마감 7일 전, 1일 전에 메일을 보낸다. 같은 단계는 한 번만 보낸다. */
+/** 담아 두고 아직 신청하지 않은 공고의 마감 7일 전, 1일 전에 메일과 푸시를 보낸다. 같은 단계는 한 번만 보낸다. */
 export async function sendReminders(): Promise<{ sent: number }> {
   const [notices, watching, subscribers] = await Promise.all([loadNotices(), loadAllWatching(), listSubscribers()]);
   const asOf = today();
@@ -159,11 +162,16 @@ export async function sendReminders(): Promise<{ sent: number }> {
 
   for (const subscriber of subscribers) {
     const tracked = watching.get(subscriber.userId);
-    if (!tracked || !subscriber.email || !subscriber.notifyEmail) continue;
+    const mailTo = subscriber.notifyEmail ? subscriber.email : null;
+    const topic = subscriber.ntfyTopic;
+    if (!tracked || (!mailTo && !topic)) continue;
     for (const { notice, daysLeft, stage } of dueReminders(tracked, notices, asOf)) {
       const subject = ['담아 둔 공고', daysLeft === 0 ? '오늘 마감' : `마감 D-${daysLeft}`, describeAmount(notice)].filter(Boolean).join(' · ');
-      const ok = await sendEmail(subscriber.email, `[놓친 지원금 찾기] ${subject}`, [notice.title, notice.url, '', '아직 신청 완료로 표시하지 않았습니다.']);
-      if (!ok) continue; // 다음 실행에서 다시 시도한다
+      const results = await Promise.all([
+        mailTo ? sendEmail(mailTo, `[놓친 지원금 찾기] ${subject}`, [notice.title, notice.url, '', '아직 신청 완료로 표시하지 않았습니다.']) : false,
+        topic ? sendPush(topic, subject, notice.title, notice.url) : false,
+      ]);
+      if (!results.some(Boolean)) continue; // 어느 쪽으로도 못 보냈으면 다음 실행에서 다시 시도한다
       await markReminded(subscriber.userId, notice.id, [...tracked[notice.id].reminded, stage]);
       sent += 1;
     }

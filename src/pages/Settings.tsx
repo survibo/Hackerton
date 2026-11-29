@@ -1,11 +1,13 @@
 // 설정: 계정, 내 조건(회사 정보와 추가 조건), 이메일 알림.
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
+import { Copy, ExternalLink } from 'lucide-react';
 import { FACTS_HINT, FactsEditor, ProfileFields } from '../components/Conditions.js';
 import { PageHeader } from '../components/ui.js';
 import { useAuth } from '../lib/auth.js';
-import { useMe, useUpdateMe } from '../lib/queries.js';
+import { useMe, usePushTest, useUpdateMe } from '../lib/queries.js';
 import { useSettings } from '../lib/settings.js';
+import { showToast } from '../lib/toast.js';
 
 function Section({ title, description, children }: { title: string; description?: ReactNode; children: ReactNode }) {
   return (
@@ -46,6 +48,70 @@ function Account() {
   );
 }
 
+function Switch({ label, on, disabled, onChange }: { label: string; on: boolean; disabled: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <button role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={() => onChange(!on)}
+      className={`relative h-8 w-13 shrink-0 rounded-full transition-colors ${on ? 'bg-brand-600' : 'bg-line'}`}>
+      <span className={`absolute top-1 size-6 rounded-full bg-white shadow-card transition-all ${on ? 'left-6' : 'left-1'}`} />
+    </button>
+  );
+}
+
+const PUSH_STEPS = ['휴대폰에 ntfy 앱을 설치합니다 (Android · iOS 무료).', '앱에서 ‘구독 추가’를 누르고 아래 주소의 마지막 부분(토픽)을 붙여 넣습니다.', '‘테스트 알림 보내기’로 알림이 오는지 확인합니다.'];
+
+/** 푸시 알림(ntfy). 켜면 이 계정만의 구독 주소가 생긴다. */
+function PushSetting({ pushUrl }: { pushUrl: string | null }) {
+  const update = useUpdateMe();
+  const test = usePushTest();
+  const topic = pushUrl?.split('/').pop() ?? '';
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(topic);
+      showToast('토픽을 복사했습니다');
+    } catch {
+      showToast('복사하지 못했습니다. 직접 선택해 복사해 주세요.');
+    }
+  };
+  const fail = (error: unknown) => showToast(error instanceof Error ? error.message : '문제가 생겼습니다.');
+
+  return (
+    <section className="card p-5 sm:p-6">
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <h2 className="text-[17px] font-bold">푸시 알림</h2>
+          <p className="mt-1 text-sm leading-relaxed text-muted">같은 알림을 휴대폰 푸시로도 받습니다. 무료 앱 ntfy를 씁니다.</p>
+        </div>
+        <Switch label="푸시 알림" on={Boolean(pushUrl)} disabled={update.isPending} onChange={(push) => update.mutate({ push }, { onError: fail })} />
+      </div>
+
+      {pushUrl && (
+        <div className="mt-5 border-t border-line pt-5">
+          <ol className="space-y-2.5">
+            {PUSH_STEPS.map((step, index) => (
+              <li key={step} className="flex gap-3 text-sm leading-relaxed text-body">
+                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-100 text-xs font-bold text-brand-700">{index + 1}</span>
+                {step}
+              </li>
+            ))}
+          </ol>
+          <p className="mt-4 select-all break-all rounded-xl bg-fill px-4 py-3 font-mono text-[13px] text-body">{pushUrl}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button className="btn-ghost btn-sm" onClick={copy}><Copy className="size-4" /> 토픽 복사</button>
+            <a className="btn-ghost btn-sm" href={pushUrl} target="_blank" rel="noreferrer">브라우저에서 열기 <ExternalLink className="size-3.5" /></a>
+            <button className="btn-primary btn-sm" disabled={test.isPending}
+              onClick={() => test.mutate(undefined, { onSuccess: () => showToast('테스트 알림을 보냈습니다'), onError: fail })}>
+              {test.isPending ? '보내는 중…' : '테스트 알림 보내기'}
+            </button>
+          </div>
+          <p className="mt-4 text-[13px] leading-relaxed text-faint">
+            이 주소를 아는 사람은 누구나 같은 알림을 받을 수 있으니 공유하지 마세요. 껐다 켜면 새 주소가 만들어지고 예전 구독은 끊깁니다.
+          </p>
+        </div>
+      )}
+    </section>
+  );
+}
+
 function NotifySwitch({ email, notifyEmail }: { email: string | null; notifyEmail: boolean }) {
   const update = useUpdateMe();
   return (
@@ -54,11 +120,7 @@ function NotifySwitch({ email, notifyEmail }: { email: string | null; notifyEmai
         <h2 className="text-[17px] font-bold">이메일 알림</h2>
         <p className="mt-1 text-sm leading-relaxed text-muted">자격이 되는 새 공고와, 저장한 공고의 마감 7일 전·1일 전에 {email ?? '가입한 이메일'}로 알려드립니다.</p>
       </div>
-      <button role="switch" aria-checked={notifyEmail} aria-label="이메일 알림" disabled={update.isPending}
-        onClick={() => update.mutate({ notifyEmail: !notifyEmail })}
-        className={`relative h-8 w-13 shrink-0 rounded-full transition-colors ${notifyEmail ? 'bg-brand-600' : 'bg-line'}`}>
-        <span className={`absolute top-1 size-6 rounded-full bg-white shadow-card transition-all ${notifyEmail ? 'left-6' : 'left-1'}`} />
-      </button>
+      <Switch label="이메일 알림" on={notifyEmail} disabled={update.isPending} onChange={(on) => update.mutate({ notifyEmail: on })} />
     </section>
   );
 }
@@ -78,6 +140,7 @@ export function Settings() {
         <FactsEditor facts={facts} onChange={setFacts} />
       </Section>
       {me.data && <NotifySwitch email={me.data.email} notifyEmail={me.data.notifyEmail} />}
+      {me.data && <PushSetting pushUrl={me.data.pushUrl} />}
     </div>
   );
 }
