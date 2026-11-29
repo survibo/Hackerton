@@ -5,7 +5,7 @@ import { INDUSTRIES, REGIONS, TRACK_STATUS, TRACK_STATUSES, WINDOW_DAYS, WINDOW_
 import type { AlertsResponse, MeResponse, MetaResponse, ReportResponse } from '../shared/types.js';
 import {
   countAlertsSince, countNotices, db, ensureSubscriber, listAlerts, listSourceStatus, loadAnswers, loadNotices, loadRules,
-  loadTracked, setAnswer, setTracked, updateSubscriber, type Subscriber,
+  loadTracked, revokePaidOrder, setAnswer, setTracked, updateSubscriber, type Subscriber,
 } from './db.js';
 import { buildReport, daysBetween, redactForFreePlan, withoutItems, type ResolverFor } from './domain/report.js';
 import { createRequirementResolver, requirementKey, sanitizeFacts } from './domain/requirements.js';
@@ -168,7 +168,7 @@ app.put('/me', async (c) => {
 // 그로블 결제 웹훅. 결제창 주소에 ?ref=<계정 id>를 붙여 보내면 결제 결과에 그 값이 실려 돌아온다.
 // 2xx와 4xx는 그로블이 다시 보내지 않고, 5xx는 다시 보낸다.
 app.post('/webhooks/groble', async (c) => {
-  const secret = process.env.GROBLE_WEBHOOK_SECRET;
+  const secret = process.env.GROBLE_WEBHOOK_SECRET?.trim();
   if (!secret) return c.json({ error: '웹훅 비밀 값이 설정되지 않았습니다.' }, 503);
 
   const raw = Buffer.from(await c.req.arrayBuffer()).toString('utf8');
@@ -181,15 +181,22 @@ app.post('/webhooks/groble', async (c) => {
   } catch {
     return badRequest(c, '본문을 읽지 못했습니다.');
   }
-  const { type, userId } = parseEvent(body);
-  const plan = type === 'payment.completed' ? 'paid' : type === 'payment.refunded' ? 'free' : null;
-  if (!plan || !userId) {
-    console.warn('그로블 웹훅: 적용하지 않음', { type, hasReference: Boolean(userId), keys: Object.keys((body as object) ?? {}) });
-    return c.json({ ok: true, applied: false });
+  const { type, userId, merchantUid, partialRefund } = parseEvent(body);
+  // 결제 완료: 참조값의 계정을 유료로 바꾸고 결제 번호를 적어 둔다.
+  if (type === 'payment.completed' && userId) {
+    await updateSubscriber(userId, { plan: 'paid', paid_order: merchantUid });
+    console.log('그로블 웹훅: 유료 적용', { merchantUid });
+    return c.json({ ok: true, applied: true });
   }
-  await updateSubscriber(userId, { plan });
-  console.log('그로블 웹훅: 플랜 변경', { type, plan });
-  return c.json({ ok: true, applied: true });
+  // 전액 환불: 그 결제로 유료가 된 계정을 무료로 되돌린다.
+  if (type === 'payment.refunded' && merchantUid && !partialRefund) {
+    const revoked = await revokePaidOrder(merchantUid);
+    console.log('그로블 웹훅: 환불', { merchantUid, revoked });
+    return c.json({ ok: true, applied: revoked > 0 });
+  }
+  // 테스트 발송(참조값이 계정 id가 아님)이나 다루지 않는 이벤트는 받기만 한다.
+  console.warn('그로블 웹훅: 적용하지 않음', { type, hasReference: Boolean(userId), merchantUid });
+  return c.json({ ok: true, applied: false });
 });
 
 app.put('/me/tracked/:noticeId', async (c) => {

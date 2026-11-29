@@ -137,9 +137,15 @@ export async function ensureSubscriber(userId: string, email: string | null): Pr
 
 export async function updateSubscriber(
   userId: string,
-  change: Partial<{ profile: Profile; facts: Record<string, boolean>; notify_email: boolean; last_visit_at: string; previous_visit_at: string; plan: Plan }>,
+  change: Partial<{ profile: Profile; facts: Record<string, boolean>; notify_email: boolean; last_visit_at: string; previous_visit_at: string; plan: Plan; paid_order: string | null }>,
 ): Promise<void> {
   unwrap(await db().from('profiles').update(change).eq('user_id', userId));
+}
+
+/** 환불된 결제 번호로 유료가 된 계정을 무료로 되돌린다. 되돌린 계정 수를 돌려준다. */
+export async function revokePaidOrder(merchantUid: string): Promise<number> {
+  const rows = unwrap(await db().from('profiles').update({ plan: 'free', paid_order: null }).eq('paid_order', merchantUid).select('user_id'));
+  return rows!.length;
 }
 
 /** 회사 정보를 입력한 모든 사용자. 새 공고가 뜨면 이 사람들마다 따로 판정한다. */

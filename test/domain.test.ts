@@ -177,7 +177,7 @@ test('그로블 웹훅: 서명과 시각이 맞아야 받고, 참조값에서 �
   const { parseEvent, verifySignature } = await import('../server/groble.js');
   const now = Date.parse('2026-11-29T00:00:00Z');
   const timestamp = String(now / 1000);
-  const raw = '{"type":"payment.completed","data":{"sellerReference":"3f2b8c1e-1111-4222-8333-444455556666"}}';
+  const raw = '{"type":"payment.completed","data":{"object":{"sellerReference":"3f2b8c1e-1111-4222-8333-444455556666"}}}';
   const signature = createHmac('sha256', 'secret').update(`${timestamp}.${raw}`).digest('hex');
 
   expect(verifySignature('secret', timestamp, raw, [signature], now)).toBe(true);
@@ -185,6 +185,10 @@ test('그로블 웹훅: 서명과 시각이 맞아야 받고, 참조값에서 �
   expect(verifySignature('other', timestamp, raw, [signature], now)).toBe(false);
   expect(verifySignature('secret', timestamp, `${raw} `, [signature], now)).toBe(false);
   expect(verifySignature('secret', timestamp, raw, [signature], now + 6 * 60_000)).toBe(false);
-  expect(parseEvent(JSON.parse(raw))).toEqual({ type: 'payment.completed', userId: '3f2b8c1e-1111-4222-8333-444455556666' });
-  expect(parseEvent({ type: 'payment.completed', sellerReference: 'not-an-id' }).userId).toBeNull();
+  expect(parseEvent(JSON.parse(raw))).toMatchObject({ type: 'payment.completed', userId: '3f2b8c1e-1111-4222-8333-444455556666' });
+  // 테스트 발송의 참조값은 계정 id가 아니다
+  expect(parseEvent({ type: 'payment.completed', data: { object: { merchantUid: 'test_merchant_0001', sellerReference: 'usr_sample_42' } } }))
+    .toMatchObject({ userId: null, merchantUid: 'test_merchant_0001' });
+  expect(parseEvent({ type: 'payment.refunded', data: { object: { merchantUid: 'm1', refund: { partialRefund: true } } } }))
+    .toMatchObject({ type: 'payment.refunded', userId: null, merchantUid: 'm1', partialRefund: true });
 });

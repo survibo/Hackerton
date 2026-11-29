@@ -36,12 +36,22 @@ function findString(value: unknown, key: string, depth = 0): string | null {
 export interface GrobleEvent {
   /** payment.completed | payment.refunded | payment.cancel_requested … */
   type: string | null;
-  /** 결제창 주소의 ref로 보낸 계정 id. 형식이 맞지 않으면 null */
+  /** 결제창 주소의 ref로 보낸 계정 id. 형식이 맞지 않으면 null. 환불 알림에는 실려 오지 않는다. */
   userId: string | null;
+  /** 그로블 결제 번호. 환불 알림은 이 번호로 계정을 찾는다. */
+  merchantUid: string | null;
+  /** 일부만 환불한 경우 */
+  partialRefund: boolean;
 }
 
+/** 본문: { id, type, data: { object: { merchantUid, sellerReference, refund: { partialRefund }, … } } } */
 export function parseEvent(body: unknown): GrobleEvent {
-  const type = findString(body, 'type') ?? findString(body, 'event') ?? findString(body, 'eventType');
-  const reference = findString(body, 'sellerReference');
-  return { type, userId: reference && UUID.test(reference) ? reference : null };
+  const event = (body ?? {}) as { type?: unknown; data?: { object?: { refund?: { partialRefund?: unknown } } } };
+  const reference = findString(event.data, 'sellerReference');
+  return {
+    type: typeof event.type === 'string' ? event.type : null,
+    userId: reference && UUID.test(reference) ? reference : null,
+    merchantUid: findString(event.data, 'merchantUid'),
+    partialRefund: event.data?.object?.refund?.partialRefund === true,
+  };
 }
