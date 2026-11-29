@@ -82,7 +82,9 @@ export function applyExtraction({ text: _text, ...notice }: RawNotice, extracted
   };
 }
 
-/** 공고 한 건의 본문을 추출해 저장할 수 있는 형태로 만든다. */
-export async function extractNotice(raw: RawNotice, today: string): Promise<Notice> {
-  return applyExtraction(raw, await extractConditions(raw.text, today));
+export const MAX_BODY_LENGTH = 8000;
+
+/** 공고 한 건의 본문을 추출해 저장할 수 있는 형태로 만든다. 본문은 나중에 다시 분류할 때 쓰려고 함께 남긴다. */
+export async function extractNotice(raw: RawNotice, today: string): Promise<Notice & { body: string }> {
+  return { ...applyExtraction(raw, await extractConditions(raw.text, today)), body: raw.text.slice(0, MAX_BODY_LENGTH) };
 }

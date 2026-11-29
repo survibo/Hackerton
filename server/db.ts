@@ -44,7 +44,11 @@ const toNotice = (row: any): Notice => ({
   evidence: row.evidence,
 });
 
-const toNoticeRow = (notice: Notice) => ({
+/** 저장할 때만 쓰는 형태: 추출에 쓴 본문을 함께 남긴다. 화면으로는 내려보내지 않는다. */
+export type StoredNotice = Notice & { body?: string };
+const NOTICE_COLUMNS = 'id, source, title, org, category, url, apply_start, apply_end, conditions, support_type, max_amount_krw, evidence';
+
+const toNoticeRow = (notice: StoredNotice) => ({
   id: notice.id,
   source: notice.source,
   title: notice.title,
@@ -58,6 +62,7 @@ const toNoticeRow = (notice: Notice) => ({
   max_amount_krw: notice.maxAmountKrw,
   evidence: notice.evidence ?? {},
   extraction_version: EXTRACTION_VERSION,
+  ...(notice.body ? { body: notice.body } : {}),
 });
 
 const NOTICE_CACHE_MS = 60_000;
@@ -73,7 +78,7 @@ export async function loadNotices(): Promise<Notice[]> {
   const since = new Date(Date.now() - LOOKBACK_DAYS * 86_400_000).toISOString().slice(0, 10);
   const rows: any[] = [];
   for (let from = 0; ; from += PAGE) {
-    const page = unwrap(await db().from('notices').select('*').gte('apply_end', since).order('id').range(from, from + PAGE - 1));
+    const page = unwrap(await db().from('notices').select(NOTICE_COLUMNS).gte('apply_end', since).order('id').range(from, from + PAGE - 1));
     rows.push(...page!);
     if (page!.length < PAGE) break;
   }
@@ -87,7 +92,7 @@ export async function countNotices(): Promise<number> {
   return count ?? 0;
 }
 
-export async function saveNotices(notices: Notice[]): Promise<void> {
+export async function saveNotices(notices: StoredNotice[]): Promise<void> {
   for (let from = 0; from < notices.length; from += 500) {
     unwrap(await db().from('notices').upsert(notices.slice(from, from + 500).map(toNoticeRow)));
   }

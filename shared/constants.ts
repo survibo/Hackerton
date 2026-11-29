@@ -21,8 +21,6 @@ export const INDUSTRIES = [
 export const ALL_INDUSTRIES = '전체';
 /** 목록의 어느 업종에도 맞지 않는 분야. 공고에 이것만 있으면 업종으로는 판정하지 못한다. */
 export const OTHER_INDUSTRY = '기타';
-/** 회사가 고를 수 있는 업종 수. 두 분야에 걸친 회사(농업 AI 등)가 한쪽 공고를 놓치지 않게 한다. */
-export const MAX_PROFILE_INDUSTRIES = 3;
 
 /** 업종마다 무엇이 들어가는지. 입력 화면의 도움말과 추출기의 분류 기준으로 함께 쓴다. */
 export const INDUSTRY_HINTS: Record<(typeof INDUSTRIES)[number], string> = {

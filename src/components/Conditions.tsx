@@ -1,7 +1,7 @@
 // 판정에 쓰는 내 조건: 회사 정보 네 가지와 추가 조건(회사 사실). 바꾸는 즉시 다시 판정한다.
 import { useEffect, useState } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
-import { COMPANY_FACTS, INDUSTRIES, INDUSTRY_HINTS, MAX_PROFILE_INDUSTRIES, REGIONS } from '../../shared/constants.js';
+import { COMPANY_FACTS, INDUSTRIES, INDUSTRY_HINTS, REGIONS } from '../../shared/constants.js';
 import type { Profile } from '../../shared/types.js';
 import { useAuth } from '../lib/auth.js';
 import { useSettings, type Facts } from '../lib/settings.js';
@@ -38,23 +38,22 @@ function AgeInput({ value, onChange }: { value: number; onChange: (age: number) 
   );
 }
 
-/** 업종은 여러 개 고를 수 있다. 하나는 꼭 남기고, 한도를 넘으면 더 고르지 못한다. */
+/** 업종은 해당하는 만큼 고를 수 있다. 하나는 꼭 남긴다. */
 function IndustryPicker({ value, onChange }: { value: string[]; onChange: (industries: string[]) => void }) {
-  const full = value.length >= MAX_PROFILE_INDUSTRIES;
   const toggle = (industry: string) => {
-    if (value.includes(industry)) return value.length > 1 && onChange(value.filter((picked) => picked !== industry));
-    if (!full) onChange([...value, industry]);
+    if (!value.includes(industry)) return onChange([...value, industry]);
+    if (value.length > 1) onChange(value.filter((picked) => picked !== industry));
   };
   return (
     <div className="col-span-2" role="group" aria-labelledby="profile-industries">
-      <p className="label" id="profile-industries">업종 <span className="font-normal text-faint">· 해당하는 것을 {MAX_PROFILE_INDUSTRIES}개까지</span></p>
+      <p className="label" id="profile-industries">업종 <span className="font-normal text-faint">· 해당하는 것을 모두</span></p>
       <div className="flex flex-wrap gap-1.5">
         {INDUSTRIES.map((industry) => {
           const selected = value.includes(industry);
           return (
-            <button key={industry} type="button" aria-pressed={selected} title={INDUSTRY_HINTS[industry]} disabled={!selected && full}
+            <button key={industry} type="button" aria-pressed={selected} title={INDUSTRY_HINTS[industry]}
               onClick={() => toggle(industry)}
-              className={`h-9 rounded-lg px-3 text-sm font-semibold transition-colors disabled:opacity-40 ${selected ? 'bg-brand-600 text-white' : 'bg-fill text-muted hover:text-ink'}`}>
+              className={`h-9 rounded-lg px-3 text-sm font-semibold transition-colors ${selected ? 'bg-brand-600 text-white' : 'bg-fill text-muted hover:text-ink'}`}>
               {industry}
             </button>
           );
