@@ -137,7 +137,7 @@ export async function ensureSubscriber(userId: string, email: string | null): Pr
 
 export async function updateSubscriber(
   userId: string,
-  change: Partial<{ profile: Profile; facts: Record<string, boolean>; notify_email: boolean; last_visit_at: string; previous_visit_at: string }>,
+  change: Partial<{ profile: Profile; facts: Record<string, boolean>; notify_email: boolean; last_visit_at: string; previous_visit_at: string; plan: Plan }>,
 ): Promise<void> {
   unwrap(await db().from('profiles').update(change).eq('user_id', userId));
 }

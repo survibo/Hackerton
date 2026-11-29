@@ -1,7 +1,10 @@
 import { Check } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { useQueryClient } from '@tanstack/react-query';
 import { FREE_DETAIL_COUNT } from '../../shared/constants.js';
 import { PageHeader } from '../components/ui.js';
+import { api } from '../lib/api.js';
 import { useAuth } from '../lib/auth.js';
 import { useMe } from '../lib/queries.js';
 
@@ -48,8 +51,27 @@ function PlanCard({ name, price, note, features, current, highlighted = false, a
 
 export function Pricing() {
   const { userId, email, enabled, openAuth } = useAuth();
-  const plan = useMe().data?.plan ?? 'free';
-  const justPaid = useSearchParams()[0].has('paid') && plan !== 'paid';
+  const me = useMe();
+  const plan = me.data?.plan ?? 'free';
+  const queryClient = useQueryClient();
+  const [params, setParams] = useSearchParams();
+  const token = params.get('paid');
+  const [failure, setFailure] = useState<string | null>(null);
+  const [activated, setActivated] = useState(false);
+
+  // 결제를 마치고 돌아오면 로그인한 계정에 바로 유료 플랜을 적용한다.
+  const tried = useRef(false);
+  useEffect(() => {
+    if (!token || !userId || tried.current) return;
+    tried.current = true;
+    api('/me/activate', { body: { token } })
+      .then(() => {
+        setActivated(true);
+        setParams({}, { replace: true });
+        return Promise.all([queryClient.invalidateQueries({ queryKey: ['me'] }), queryClient.invalidateQueries({ queryKey: ['report'] })]);
+      })
+      .catch((error: Error) => setFailure(error.message));
+  }, [token, userId, queryClient, setParams]);
 
   const buy = plan === 'paid' ? <button className="btn-primary w-full" disabled>이용 중</button>
     : !CHECKOUT_URL ? <button className="btn-primary w-full" disabled>결제 준비 중</button>
@@ -59,18 +81,24 @@ export function Pricing() {
   return (
     <div className="mx-auto max-w-3xl">
       <PageHeader title="요금" description="놓친 금액과 판정 결과는 무료로 볼 수 있습니다. 유료 플랜은 모든 공고의 판정 근거를 보여드립니다." />
-      {justPaid && (
+      {activated && (
         <p className="mb-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900" role="status">
-          결제해 주셔서 감사합니다. 결제를 확인하는 대로 {email ? <strong className="font-semibold">{email}</strong> : '가입한'} 계정에 유료 플랜을 적용합니다. 보통 하루 안에 반영됩니다.
+          결제해 주셔서 감사합니다. {email && <strong className="font-semibold">{email}</strong>} 계정에 유료 플랜을 적용했습니다.
         </p>
       )}
+      {token && !userId && enabled && (
+        <p className="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900" role="status">
+          결제해 주셔서 감사합니다. <button className="font-semibold underline" onClick={openAuth}>로그인</button>하면 그 계정에 유료 플랜을 바로 적용합니다.
+        </p>
+      )}
+      {failure && <p className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">{failure}</p>}
       <div className="grid gap-4 sm:grid-cols-2">
         <PlanCard name="무료" price="0원" note="가입 없이도 바로 계산" features={FREE} current={plan === 'free'}
           action={<Link to="/" className="btn-ghost w-full">무료로 시작하기</Link>} />
         <PlanCard name="유료" price={PRICE} note="한 번 결제하면 계속 이용" features={PAID} current={plan === 'paid'} highlighted action={buy} />
       </div>
       <p className="mt-3 text-xs text-muted">
-        결제는 그로블에서 진행됩니다. 결제할 때 이 사이트에 가입한 이메일{email ? <> (<span className="font-medium text-ink">{email}</span>)</> : ''}을 적어 주세요. 그 계정에 적용합니다.
+        결제는 그로블에서 진행되고, 결제를 마치면 이 화면으로 돌아와 로그인한 계정에 바로 적용됩니다. 결제할 때 가입한 이메일{email ? <> (<span className="font-medium text-ink">{email}</span>)</> : ''}을 적어 주세요.
       </p>
       <div>
       </div>

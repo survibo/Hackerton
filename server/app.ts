@@ -1,4 +1,5 @@
 // HTTP API. 라우트는 요청을 확인하고 domain·db·jobs를 이어 붙이기만 한다.
+import { createHmac } from 'node:crypto';
 import { Hono, type Context } from 'hono';
 import { z } from 'zod';
 import { INDUSTRIES, REGIONS, TRACK_STATUS, TRACK_STATUSES, WINDOW_DAYS, WINDOW_OPTIONS } from '../shared/constants.js';
@@ -161,6 +162,24 @@ app.put('/me', async (c) => {
     ...(body.facts ? { facts: sanitizeFacts(body.facts) } : {}),
     ...(body.notifyEmail !== undefined ? { notify_email: body.notifyEmail } : {}),
   });
+  return c.json({ ok: true });
+});
+
+/**
+ * 결제 후 돌아오는 주소에 붙는 값. 그로블 결제창의 "결제 후 이동" 주소에 넣어 둔다.
+ * 구매자 모두가 같은 값을 보므로 결제 자체를 증명하지는 못한다 (주문 내역의 이메일과 대조해 걸러낸다).
+ */
+export const paidToken = () =>
+  (process.env.CRON_SECRET ? createHmac('sha256', process.env.CRON_SECRET).update('paid-plan').digest('hex').slice(0, 24) : null);
+
+// 결제를 마치고 돌아온 계정을 유료 플랜으로 바꾼다.
+app.post('/me/activate', async (c) => {
+  const subscriber = await subscriberOf(c);
+  if (!subscriber) return loginRequired(c);
+  const body = await bodyOf(c, z.object({ token: z.string() }));
+  const expected = paidToken();
+  if (!body || !expected || body.token !== expected) return badRequest(c, '결제를 확인하지 못했습니다. 결제를 마친 뒤 돌아오는 화면에서 다시 시도해 주세요.');
+  await updateSubscriber(subscriber.userId, { plan: 'paid' });
   return c.json({ ok: true });
 });
 
