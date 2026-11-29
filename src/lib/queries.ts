@@ -20,11 +20,11 @@ export function useMe() {
   });
 }
 
-export function useReport(profile: Profile, windowDays: number, view: 'summary' | 'full') {
+export function useReport(profile: Profile, windowDays: number, view: 'summary' | 'full', facts?: Record<string, boolean>) {
   const { userId, loading } = useAuth();
   return useQuery({
-    queryKey: ['report', userId, profile, windowDays, view],
-    queryFn: () => api<ReportResponse>('/report', { body: { profile, windowDays, view } satisfies ReportRequest }),
+    queryKey: ['report', userId, profile, windowDays, view, facts],
+    queryFn: () => api<ReportResponse>('/report', { body: { profile, facts, windowDays, view } satisfies ReportRequest }),
     enabled: !loading,
     placeholderData: keepPreviousData,
     staleTime: 60_000,

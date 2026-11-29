@@ -89,8 +89,9 @@ test('리포트: 헤드라인은 확정 금액과 "추가 조건만 맞았다면
   expect(report.headline.confirmedKrw).toBe(10_000_000);
   expect(report.headline.maxKrw).toBe(110_000_000); // 기본 자격을 확인하지 못한 공고는 넣지 않는다
   expect(report.headline.biggest?.title).toBe('투자 실적 필요 사업');
-  expect(report.missedConditional.count).toBe(1);
-  expect(report.needsCheck.count).toBe(1);
+  // 조건부로 놓친 목록에는 기본 조건을 확인하지 못한 공고도 들어가고, 추가 조건만 남은 것이 앞에 온다.
+  expect(report.missedConditional.items.map((item) => item.notice.id)).toEqual(['투자 실적 필요 사업', '업종 불명 사업']);
+  expect(report.needsCheck.count).toBe(0); // 확인 필요는 접수 중인 공고만
   expect(report.monthly).toHaveLength(12);
   expect(report.monthly.find((entry) => entry.month === '2026-10')).toMatchObject({ confirmedKrw: 0, conditionalKrw: 100_000_000 });
 });

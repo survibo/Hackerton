@@ -4,13 +4,13 @@ import { ArrowRight } from 'lucide-react';
 import { DEADLINE_KIND } from '../../shared/constants.js';
 import type { DeadlineEntry, HeadlineBrief, ReportItem, ReportResponse } from '../../shared/types.js';
 import { MonthlyChart } from '../components/MonthlyChart.js';
-import { ProfileForm } from '../components/ProfileForm.js';
+import { Conditions } from '../components/Conditions.js';
 import { WindowPicker } from '../components/WindowPicker.js';
 import { ErrorState, Spinner, VerdictBadge } from '../components/ui.js';
 import { useAuth } from '../lib/auth.js';
 import { formatDate, formatDday, formatKrw, formatSupport, windowLabel } from '../lib/format.js';
-import { useMe, useMeta, useReport } from '../lib/queries.js';
-import { useSettings } from '../lib/settings.js';
+import { useMe, useMeta } from '../lib/queries.js';
+import { useSettingsReport } from '../lib/settings.js';
 
 const KIND_LABEL = {
   [DEADLINE_KIND.TRACKED]: '담은 공고',
@@ -49,7 +49,7 @@ function Headline({ report }: { report: ReportResponse }) {
         </div>
       )}
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <Link to="/notices" className="btn bg-white text-brand-900 hover:bg-brand-50">
+        <Link to="/notices?tab=missedFunding" className="btn bg-white text-brand-900 hover:bg-brand-50">
           공고별 내역 보기 <ArrowRight className="size-4" />
         </Link>
         <span className="text-xs text-brand-200">공고 {scanned.toLocaleString('ko-KR')}건을 판정했습니다 · 기준일 {formatDate(report.asOf)}</span>
@@ -58,13 +58,13 @@ function Headline({ report }: { report: ReportResponse }) {
   );
 }
 
-function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
+function Stat({ label, value, hint, to }: { label: string; value: string; hint?: string; to: string }) {
   return (
-    <div className="card px-4 py-3.5">
-      <p className="text-xs text-muted">{label}</p>
+    <Link to={to} className="card group block px-4 py-3.5 transition-colors hover:border-brand-200 hover:bg-brand-50/40">
+      <p className="flex items-center justify-between text-xs text-muted">{label} <ArrowRight className="size-3.5 opacity-0 transition-opacity group-hover:opacity-100" /></p>
       <p className="mt-1 text-xl font-bold tabular-nums">{value}</p>
       {hint && <p className="mt-0.5 text-xs text-muted">{hint}</p>}
-    </div>
+    </Link>
   );
 }
 
@@ -117,14 +117,13 @@ function Panel({ title, action, children }: { title: string; action?: React.Reac
 const MAX_DEADLINES = 6;
 
 export function Home() {
-  const { userId, enabled, openAuth } = useAuth();
-  const { profile, setProfile, windowDays } = useSettings();
-  const report = useReport(profile, windowDays, 'summary');
+  const { userId } = useAuth();
+  const report = useSettingsReport('summary');
   const meta = useMeta();
   const me = useMe();
   const data = report.data;
   const upcoming = data?.deadlines.filter((entry) => entry.daysLeft >= 0).slice(0, MAX_DEADLINES) ?? [];
-  const moreLink = <Link to="/notices" className="text-sm font-medium text-brand-600 hover:underline">전체 보기</Link>;
+  const moreLink = <Link to="/notices?tab=open" className="text-sm font-medium text-brand-600 hover:underline">전체 보기</Link>;
 
   return (
     <div className="space-y-5">
@@ -134,16 +133,7 @@ export function Home() {
             : report.isError ? <ErrorState error={report.error} onRetry={() => report.refetch()} />
             : <div className="card"><Spinner label="공고를 판정하는 중" /></div>}
         </div>
-        <aside className="card p-5">
-          <h2 className="text-base font-bold">우리 회사</h2>
-          <p className="mb-4 mt-0.5 text-xs text-muted">네 가지만으로 공고마다 자격을 판정합니다.</p>
-          <ProfileForm profile={profile} onSubmit={setProfile} busy={report.isFetching} />
-          {enabled && !userId && (
-            <p className="mt-3 text-xs text-muted">
-              <button className="font-semibold text-brand-600 hover:underline" onClick={openAuth}>로그인</button>하면 회사 정보가 저장되고, 자격이 되는 새 공고를 메일로 받습니다.
-            </p>
-          )}
-        </aside>
+        <aside><Conditions /></aside>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -158,18 +148,18 @@ export function Home() {
       {data && (
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Stat label="지금 신청 가능" value={`${data.open.count}건`} hint="모든 조건 충족" />
-            <Stat label="조건 확인 필요" value={`${data.needsCheck.count}건`} hint="접수 중 포함" />
+            <Stat to="/notices?tab=open" label="지금 신청 가능" value={`${data.open.count}건`} hint="모든 조건 충족" />
+            <Stat to="/notices?tab=needsCheck" label="접수 중 · 확인 필요" value={`${data.needsCheck.count}건`} hint="조건에 답하면 정해집니다" />
             {userId && me.data ? (
               <>
-                <Stat label="담은 공고" value={`${me.data.activity.trackedCount}건`}
+                <Stat to="/my" label="담은 공고" value={`${me.data.activity.trackedCount}건`}
                   hint={me.data.activity.nextDeadlineDays === null ? '다가오는 마감 없음' : `다음 마감 ${formatDday(me.data.activity.nextDeadlineDays)}`} />
-                <Stat label="지난 방문 뒤 새 알림" value={`${me.data.activity.newAlerts}건`} hint="자격이 되거나 확인이 필요한 공고" />
+                <Stat to="/alerts" label="지난 방문 뒤 새 알림" value={`${me.data.activity.newAlerts}건`} hint="자격이 되거나 확인이 필요한 공고" />
               </>
             ) : (
               <>
-                <Stat label="조건부로 놓친 공고" value={`${data.missedConditional.count}건`} hint="추가 요건만 미확인" />
-                <Stat label="조건 하나 차이" value={`${data.nearMiss.count}건`} hint="하나만 달라서 미충족" />
+                <Stat to="/notices?tab=missedConditional" label="조건부로 놓친 공고" value={`${data.missedConditional.count}건`} hint="확인 못 한 조건이 남음" />
+                <Stat to="/notices?tab=nearMiss" label="조건 하나 차이" value={`${data.nearMiss.count}건`} hint="하나만 달라서 미충족" />
               </>
             )}
           </div>

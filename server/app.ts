@@ -25,6 +25,7 @@ const profileSchema = z.object({
 });
 const reportSchema = z.object({
   profile: profileSchema,
+  facts: z.record(z.string(), z.unknown()).optional(),
   windowDays: z.number().optional(),
   view: z.enum(['summary', 'full']).optional(),
 });
@@ -86,14 +87,14 @@ app.post('/report', async (c) => {
   const notices = await loadNotices();
   const asOf = today();
 
-  // 로그인한 계정이면 회사 사실과 직접 확인한 결과로 추가 조건을 해소하고, 담은 공고를 함께 돌려준다.
-  let resolverFor: ResolverFor = () => undefined;
-  let tracked: Tracked = {};
-  if (subscriber) {
-    const [rules, answers, saved] = await Promise.all([loadRules(), loadAnswers(subscriber.userId), loadTracked(subscriber.userId)]);
-    resolverFor = (noticeId) => createRequirementResolver({ rules, facts: subscriber.facts, answers: answers[noticeId] });
-    tracked = saved;
-  }
+  // 회사 사실로 추가 조건을 해소한다. 로그인한 계정이면 계정의 값과 직접 확인한 결과를 쓰고, 담은 공고를 함께 돌려준다.
+  const [rules, answers, tracked] = await Promise.all([
+    loadRules(),
+    subscriber ? loadAnswers(subscriber.userId) : {} as Awaited<ReturnType<typeof loadAnswers>>,
+    subscriber ? loadTracked(subscriber.userId) : {} as Tracked,
+  ]);
+  const facts = subscriber?.facts ?? sanitizeFacts(body.facts);
+  const resolverFor: ResolverFor = (noticeId) => createRequirementResolver({ rules, facts, answers: answers[noticeId] });
 
   const plan = subscriber?.plan ?? 'free';
   const report = buildReport(profile, notices, asOf, windowDays, resolverFor);

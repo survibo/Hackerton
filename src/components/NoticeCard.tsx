@@ -1,9 +1,9 @@
 // 공고 한 건. 펼치면 조건별 판정과 근거가 나온다.
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { Bookmark, Check, ChevronDown, ExternalLink, Lock, X } from 'lucide-react';
+import { Bookmark, Check, ChevronDown, ExternalLink, HelpCircle, Lock, X } from 'lucide-react';
 import { TRACK_STATUS, TRACK_STATUSES, VERDICT } from '../../shared/constants.js';
-import type { Check as CheckResult, ReportItem, RequirementState, TrackStatus, TrackedItem } from '../../shared/types.js';
+import type { Check as CheckResult, ReportItem, RequirementState, TrackStatus, TrackedItem, Verdict } from '../../shared/types.js';
 import { useAuth } from '../lib/auth.js';
 import { formatDate, formatDday, formatSupport } from '../lib/format.js';
 import { useAnswer, useTrack } from '../lib/queries.js';
@@ -16,6 +16,28 @@ const EVIDENCE_LABELS = [
   { key: 'industry', label: '업종' },
   { key: 'amount', label: '금액' },
 ] as const;
+
+const CHIP: Record<Verdict, { Icon: typeof Check; tone: string }> = {
+  [VERDICT.PASS]: { Icon: Check, tone: 'text-emerald-700' },
+  [VERDICT.UNKNOWN]: { Icon: HelpCircle, tone: 'text-amber-700' },
+  [VERDICT.FAIL]: { Icon: X, tone: 'text-slate-500' },
+};
+
+/** 조건별 판정을 펼치지 않고도 한눈에 보여준다. */
+function CheckChips({ checks }: { checks: CheckResult[] }) {
+  return (
+    <ul className="mt-2.5 flex flex-wrap gap-x-3 gap-y-1" aria-label="조건별 판정">
+      {checks.map(({ name, verdict }) => {
+        const { Icon, tone } = CHIP[verdict];
+        return (
+          <li key={name} className={`inline-flex items-center gap-1 text-xs font-medium ${tone}`} title={`${name}: ${verdict}`}>
+            <Icon className="size-3.5" aria-hidden /> {name}<span className="sr-only">: {verdict}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
 function DdayChip({ daysLeft }: { daysLeft: number }) {
   const tone = daysLeft < 0 ? 'bg-slate-100 text-slate-600' : daysLeft <= 7 ? 'bg-red-50 text-red-700' : 'bg-brand-50 text-brand-700';
@@ -122,6 +144,7 @@ export function NoticeCard({ item, trackStatus, defaultOpen = false }: { item: I
           {[notice.org, notice.applyEnd && `${formatDate(notice.applyEnd)} 마감`].filter(Boolean).join(' · ')}
         </p>
         {support && <p className="mt-2 text-sm font-semibold tabular-nums text-ink">{support}</p>}
+        <CheckChips checks={checks} />
         {gap && (
           <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
             <strong className="font-semibold">{gap.name}</strong>만 달랐습니다{gap.reason ? ` — ${gap.reason}` : ''}
@@ -130,8 +153,7 @@ export function NoticeCard({ item, trackStatus, defaultOpen = false }: { item: I
 
         <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2">
           <button className="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:underline" aria-expanded={open} onClick={() => setOpen(!open)}>
-            판정 근거 {open ? '접기' : '보기'}
-            {!open && openRequirements > 0 && <span className="text-amber-700">· 확인할 조건 {openRequirements}개</span>}
+            {openRequirements > 0 && !open ? `확인할 조건 ${openRequirements}개 답하기` : `판정 근거 ${open ? '접기' : '보기'}`}
             <ChevronDown className={`size-4 transition-transform ${open ? 'rotate-180' : ''}`} />
           </button>
           <TrackControl noticeId={notice.id} status={trackStatus} />

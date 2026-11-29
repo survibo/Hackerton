@@ -1,13 +1,16 @@
-// 회사 프로필과 조회 기간. 비회원은 브라우저에만 두고, 로그인하면 계정에 저장한다.
+// 회사 프로필, 회사 사실, 조회 기간. 비회원은 브라우저에만 두고, 로그인하면 계정에 저장한다.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { DEFAULT_PROFILE, INDUSTRIES, REGIONS, WINDOW_DAYS, WINDOW_OPTIONS } from '../../shared/constants.js';
-import type { MeResponse, Profile } from '../../shared/types.js';
+import { COMPANY_FACTS, DEFAULT_PROFILE, INDUSTRIES, REGIONS, WINDOW_DAYS, WINDOW_OPTIONS } from '../../shared/constants.js';
+import type { MeResponse, MeUpdateRequest, Profile } from '../../shared/types.js';
 import { api } from './api.js';
 import { useAuth } from './auth.js';
-import { useMe } from './queries.js';
+import { useMe, useReport } from './queries.js';
+
+export type Facts = Record<string, boolean>;
 
 const PROFILE_KEY = 'profile';
+const FACTS_KEY = 'facts';
 const WINDOW_KEY = 'windowDays';
 
 function isProfile(value: unknown): value is Profile {
@@ -19,13 +22,22 @@ function isProfile(value: unknown): value is Profile {
     && Number.isFinite(profile!.ceoAge);
 }
 
-function loadProfile(): Profile {
+function readStored(key: string): unknown {
   try {
-    const stored: unknown = JSON.parse(localStorage.getItem(PROFILE_KEY) ?? 'null');
-    return isProfile(stored) ? stored : DEFAULT_PROFILE;
+    return JSON.parse(localStorage.getItem(key) ?? 'null');
   } catch {
-    return DEFAULT_PROFILE;
+    return null;
   }
+}
+
+function loadProfile(): Profile {
+  const stored = readStored(PROFILE_KEY);
+  return isProfile(stored) ? stored : DEFAULT_PROFILE;
+}
+
+function loadFacts(): Facts {
+  const stored = (readStored(FACTS_KEY) ?? {}) as Record<string, unknown>;
+  return Object.fromEntries(COMPANY_FACTS.filter(({ key }) => typeof stored[key] === 'boolean').map(({ key }) => [key, stored[key] as boolean]));
 }
 
 function loadWindowDays(): number {
@@ -36,6 +48,9 @@ function loadWindowDays(): number {
 interface SettingsValue {
   profile: Profile;
   setProfile: (profile: Profile) => void;
+  /** 회사 사실: 예/아니오로 답한 것만 들어 있다 */
+  facts: Facts;
+  setFacts: (facts: Facts) => void;
   windowDays: number;
   setWindowDays: (days: number) => void;
 }
@@ -46,36 +61,45 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const { userId } = useAuth();
   const queryClient = useQueryClient();
   const me = useMe();
-  const [local, setLocal] = useState(loadProfile);
+  const [localProfile, setLocalProfile] = useState(loadProfile);
+  const [localFacts, setLocalFacts] = useState(loadFacts);
   const [windowDays, setWindowDaysState] = useState(loadWindowDays);
 
-  const saveToAccount = useCallback(async (profile: Profile) => {
-    queryClient.setQueryData<MeResponse>(['me', userId], (current) => (current ? { ...current, profile } : current));
-    await api('/me', { method: 'PUT', body: { profile } }).catch(() => undefined);
+  // 화면은 바로 바꾸고, 저장이 끝나면 계정 값과 판정 결과를 다시 받는다.
+  const saveToAccount = useCallback(async (change: MeUpdateRequest) => {
+    queryClient.setQueryData<MeResponse>(['me', userId], (current) => (current ? { ...current, ...change } as MeResponse : current));
+    await api('/me', { method: 'PUT', body: change }).catch(() => undefined);
     queryClient.invalidateQueries({ queryKey: ['me'] });
+    if (change.facts) queryClient.invalidateQueries({ queryKey: ['report'] });
   }, [queryClient, userId]);
 
-  // 처음 로그인한 계정에는 브라우저에 있던 프로필을 올려 준다.
+  // 처음 로그인한 계정에는 브라우저에 있던 값을 올려 준다.
   const uploadedFor = useRef<string | null>(null);
   useEffect(() => {
     if (!userId || !me.data || me.data.profile || uploadedFor.current === userId) return;
     uploadedFor.current = userId;
-    saveToAccount(local);
-  }, [userId, me.data, local, saveToAccount]);
+    saveToAccount({ profile: localProfile, facts: localFacts });
+  }, [userId, me.data, localProfile, localFacts, saveToAccount]);
 
   const value = useMemo<SettingsValue>(() => ({
-    profile: (userId && me.data?.profile) || local,
+    profile: (userId && me.data?.profile) || localProfile,
     setProfile: (profile) => {
-      setLocal(profile);
+      setLocalProfile(profile);
       localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-      if (userId) saveToAccount(profile);
+      if (userId) saveToAccount({ profile });
+    },
+    facts: userId ? me.data?.facts ?? {} : localFacts,
+    setFacts: (facts) => {
+      if (userId) return void saveToAccount({ facts });
+      setLocalFacts(facts);
+      localStorage.setItem(FACTS_KEY, JSON.stringify(facts));
     },
     windowDays,
     setWindowDays: (days) => {
       setWindowDaysState(days);
       localStorage.setItem(WINDOW_KEY, String(days));
     },
-  }), [userId, me.data?.profile, local, windowDays, saveToAccount]);
+  }), [userId, me.data?.profile, me.data?.facts, localProfile, localFacts, windowDays, saveToAccount]);
 
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
 }
@@ -84,4 +108,11 @@ export function useSettings(): SettingsValue {
   const value = useContext(SettingsContext);
   if (!value) throw new Error('SettingsProvider가 없습니다');
   return value;
+}
+
+/** 지금 설정으로 판정한 리포트. 로그인하면 서버가 계정의 회사 사실을 쓰므로 보내지 않는다. */
+export function useSettingsReport(view: 'summary' | 'full') {
+  const { userId } = useAuth();
+  const { profile, facts, windowDays } = useSettings();
+  return useReport(profile, windowDays, view, userId ? undefined : facts);
 }

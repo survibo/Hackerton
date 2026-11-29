@@ -152,6 +152,8 @@ export interface MetaResponse {
 /** POST /api/report 요청. view가 summary면 공고 목록을 빼고 숫자만 받는다 (open은 앞의 3건). */
 export interface ReportRequest {
   profile: Profile;
+  /** 회사 사실. 로그인하지 않았을 때만 쓴다 (로그인하면 계정에 저장된 값을 쓴다). */
+  facts?: Record<string, boolean>;
   windowDays?: number;
   view?: 'summary' | 'full';
 }

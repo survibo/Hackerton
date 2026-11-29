@@ -1,4 +1,4 @@
-// 놓친 금액 리포트: 판정 결과를 "놓친 지원금(확정) / 조건부로 놓친 지원금 / 놓친 기회 / 신청 가능 / 확인 필요"로 나누고 금액을 집계한다.
+// 놓친 금액 리포트: 판정 결과를 접수 중(신청 가능 / 확인 필요)과 마감(놓친 지원금 / 조건부로 놓침 / 놓친 기회)으로 나누고 금액을 집계한다.
 import { EXTRA_CHECK, FREE_DETAIL_COUNT, SUPPORT_TYPE, VERDICT, WINDOW_DAYS } from '../../shared/constants.js';
 import type { Headline, Judgement, Notice, Profile, Report, ReportGroup, ReportGroupKey, ReportItem, SupportType, Totals } from '../../shared/types.js';
 import { judge, type RequirementResolver } from './eligibility.js';
@@ -88,9 +88,6 @@ const byOpenThenAmount: Order = (a, b) =>
   || (a.daysLeft >= 0 ? a.daysLeft - b.daysLeft : amountOf(b) - amountOf(a));
 // 접수 중인 공고: 돈이 오가는 지원을 먼저, 그 안에서는 마감이 가까운 순서로.
 const byCashThenDeadline: Order = (a, b) => Number(isCashSupport(b.notice)) - Number(isCashSupport(a.notice)) || a.daysLeft - b.daysLeft;
-// 접수 중인 것을 먼저(마감 임박순), 그다음 마감된 것을 최근에 마감한 순서로.
-const byOpenThenRecent: Order = (a, b) =>
-  Number(b.daysLeft >= 0) - Number(a.daysLeft >= 0) || (a.daysLeft >= 0 ? a.daysLeft - b.daysLeft : b.daysLeft - a.daysLeft);
 const byDeadlineDesc: Order = (a, b) => b.daysLeft - a.daysLeft;
 
 /** 지역·업력·연령·업종은 모두 충족했고, 서류로 확인해야 하는 추가 조건만 남은 경우. */
@@ -159,12 +156,12 @@ function monthlyOf(confirmed: ReportItem[], conditional: ReportItem[], asOf: str
  * @param resolverFor 로그인한 계정의 확인 결과와 회사 사실을 반영한다
  */
 export function buildReport(profile: Profile, notices: Notice[], asOf: string, windowDays: number = WINDOW_DAYS, resolverFor: ResolverFor = () => undefined): Report {
-  const missedFunding: ReportItem[] = []; //     자격 충족 + 마감 + 돈이 오가는 지원
-  const missedConditional: ReportItem[] = []; // 기본 자격 충족 + 추가 조건만 미확인 + 마감 + 돈이 오가는 지원
-  const missedOther: ReportItem[] = []; //       자격 충족 + 마감 + 교육·공간·행사 등
-  const open: ReportItem[] = [];
-  const needsCheck: ReportItem[] = [];
-  const nearMiss: ReportItem[] = []; //          조건 하나만 달라서 미충족인, 돈이 오가는 지원
+  const open: ReportItem[] = []; //              접수 중 + 자격 충족
+  const needsCheck: ReportItem[] = []; //        접수 중 + 확인하지 못한 조건이 있음
+  const missedFunding: ReportItem[] = []; //     마감 + 자격 충족 + 돈이 오가는 지원
+  const missedConditional: ReportItem[] = []; // 마감 + 확인하지 못한 조건이 있음 + 돈이 오가는 지원
+  const missedOther: ReportItem[] = []; //       마감 + 미충족이 아님 + 교육·공간·행사 등
+  const nearMiss: ReportItem[] = []; //          조건 하나만 달라서 미충족인, 돈이 오가는 지원 (접수 중과 마감 모두)
   let scanned = 0;
 
   for (const notice of notices) {
@@ -178,20 +175,19 @@ export function buildReport(profile: Profile, notices: Notice[], asOf: string, w
     if (judgement.verdict === VERDICT.FAIL) {
       const gap = isCashSupport(notice) && singleGapOf(judgement);
       if (gap) nearMiss.push({ ...item, gap });
-    } else if (judgement.verdict === VERDICT.UNKNOWN) {
-      const conditionalMiss = daysLeft < 0 && isCashSupport(notice) && onlyExtraConditionOpen(judgement);
-      (conditionalMiss ? missedConditional : needsCheck).push(item);
-    } else if (daysLeft >= 0) open.push(item);
-    else if (isCashSupport(notice)) missedFunding.push(item);
-    else missedOther.push(item);
+    } else if (daysLeft >= 0) (judgement.verdict === VERDICT.PASS ? open : needsCheck).push(item);
+    else if (!isCashSupport(notice)) missedOther.push(item);
+    else (judgement.verdict === VERDICT.PASS ? missedFunding : missedConditional).push(item);
   }
 
   const confirmed = collapseRounds(missedFunding).sort(byGrantThenAmount);
-  const conditional = collapseRounds(missedConditional).sort(byGrantThenAmount);
-  // 큰 숫자에는 확인할 추가 요건이 하나뿐인 공고만 더한다. 요건이 여럿이면 받을 가능성이 낮아 과장이 된다.
+  // 조건부로 놓친 공고: 추가 조건만 남은 것(자격이 됐을 가능성이 높은 쪽)을 먼저 보여준다.
+  const conditional = collapseRounds(missedConditional)
+    .sort((a, b) => Number(onlyExtraConditionOpen(b)) - Number(onlyExtraConditionOpen(a)) || byGrantThenAmount(a, b));
+  // 큰 숫자에는 기본 조건을 모두 충족하고 확인할 추가 요건이 하나뿐인 공고만 더한다. 그보다 불확실한 것까지 넣으면 과장이 된다.
   const openRequirements = (item: ReportItem) =>
     item.checks.find((check) => check.name === EXTRA_CHECK)?.requirements?.filter((requirement) => requirement.met === null).length ?? 0;
-  const plausible = conditional.filter((item) => openRequirements(item) <= 1);
+  const plausible = conditional.filter((item) => onlyExtraConditionOpen(item) && openRequirements(item) <= 1);
 
   return {
     asOf,
@@ -201,9 +197,9 @@ export function buildReport(profile: Profile, notices: Notice[], asOf: string, w
     monthly: monthlyOf(confirmed, plausible, asOf),
     missedFunding: summarize(confirmed),
     missedConditional: summarize(conditional),
-    missedOther: summarize(collapseRounds(missedOther).sort(byDeadlineDesc)),
+    missedOther: summarize(collapseRounds(missedOther).sort((a, b) => Number(b.verdict === VERDICT.PASS) - Number(a.verdict === VERDICT.PASS) || byDeadlineDesc(a, b))),
     open: summarize(collapseRounds(open).sort(byCashThenDeadline)), // 출처가 달라도 같은 사업이면 한 건
-    needsCheck: summarize(needsCheck.sort(byOpenThenRecent)),
+    needsCheck: summarize(collapseRounds(needsCheck).sort(byCashThenDeadline)),
     nearMiss: summarize(collapseRounds(nearMiss).sort(byOpenThenAmount)),
   };
 }
