@@ -13,7 +13,8 @@
     "plan": "tsx --env-file=.env scripts/set-plan.ts",
     "collect": "tsx --env-file=.env scripts/collect.ts",
     "import:legacy": "tsx --env-file=.env scripts/import-legacy.ts",
-    "structure": "tsx --env-file=.env scripts/structure-requirements.ts"
+    "structure": "tsx --env-file=.env scripts/structure-requirements.ts",
+    "reclassify": "tsx --env-file=.env scripts/reclassify-industries.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",

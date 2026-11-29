@@ -1,7 +1,7 @@
 // 판정에 쓰는 내 조건: 회사 정보 네 가지와 추가 조건(회사 사실). 바꾸는 즉시 다시 판정한다.
 import { useEffect, useState } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
-import { COMPANY_FACTS, INDUSTRIES, REGIONS } from '../../shared/constants.js';
+import { COMPANY_FACTS, INDUSTRIES, INDUSTRY_HINTS, MAX_PROFILE_INDUSTRIES, REGIONS } from '../../shared/constants.js';
 import type { Profile } from '../../shared/types.js';
 import { useAuth } from '../lib/auth.js';
 import { useSettings, type Facts } from '../lib/settings.js';
@@ -38,22 +38,47 @@ function AgeInput({ value, onChange }: { value: number; onChange: (age: number) 
   );
 }
 
+/** 업종은 여러 개 고를 수 있다. 하나는 꼭 남기고, 한도를 넘으면 더 고르지 못한다. */
+function IndustryPicker({ value, onChange }: { value: string[]; onChange: (industries: string[]) => void }) {
+  const full = value.length >= MAX_PROFILE_INDUSTRIES;
+  const toggle = (industry: string) => {
+    if (value.includes(industry)) return value.length > 1 && onChange(value.filter((picked) => picked !== industry));
+    if (!full) onChange([...value, industry]);
+  };
+  return (
+    <div className="col-span-2" role="group" aria-labelledby="profile-industries">
+      <p className="label" id="profile-industries">업종 <span className="font-normal text-faint">· 해당하는 것을 {MAX_PROFILE_INDUSTRIES}개까지</span></p>
+      <div className="flex flex-wrap gap-1.5">
+        {INDUSTRIES.map((industry) => {
+          const selected = value.includes(industry);
+          return (
+            <button key={industry} type="button" aria-pressed={selected} title={INDUSTRY_HINTS[industry]} disabled={!selected && full}
+              onClick={() => toggle(industry)}
+              className={`h-9 rounded-lg px-3 text-sm font-semibold transition-colors disabled:opacity-40 ${selected ? 'bg-brand-600 text-white' : 'bg-fill text-muted hover:text-ink'}`}>
+              {industry}
+            </button>
+          );
+        })}
+      </div>
+      <ul className="mt-2.5 space-y-0.5 text-[13px] leading-relaxed text-muted">
+        {value.map((industry) => <li key={industry}><span className="font-semibold text-body">{industry}</span> — {INDUSTRY_HINTS[industry as keyof typeof INDUSTRY_HINTS]}</li>)}
+      </ul>
+    </div>
+  );
+}
+
 /** 회사 정보 네 가지 */
 export function ProfileFields({ profile, onChange }: { profile: Profile; onChange: (profile: Profile) => void }) {
   return (
-    <div className="grid grid-cols-2 gap-3">
-      <div>
+    <div className="grid grid-cols-2 gap-x-3 gap-y-4">
+      <div className="col-span-2 sm:col-span-1">
         <label className="label" htmlFor="profile-region">소재지</label>
         <select id="profile-region" className="field" value={profile.region} onChange={(event) => onChange({ ...profile, region: event.target.value })}>
           {REGIONS.map((region) => <option key={region}>{region}</option>)}
         </select>
       </div>
-      <div>
-        <label className="label" htmlFor="profile-industry">업종</label>
-        <select id="profile-industry" className="field" value={profile.industry} onChange={(event) => onChange({ ...profile, industry: event.target.value })}>
-          {INDUSTRIES.map((industry) => <option key={industry}>{industry}</option>)}
-        </select>
-      </div>
+      <div className="hidden sm:block" />
+      <IndustryPicker value={profile.industries} onChange={(industries) => onChange({ ...profile, industries })} />
       <div>
         <label className="label" htmlFor="profile-years">업력</label>
         <select id="profile-years" className="field" value={toYearOption(profile.yearsInBusiness)}
@@ -110,7 +135,8 @@ export function ProfileBar() {
   const { profile, setProfile, facts, setFacts } = useSettings();
   const [open, setOpen] = useState(false);
   const answered = COMPANY_FACTS.filter(({ key }) => key in facts).length;
-  const parts = [profile.region, profile.industry, yearLabel(profile.yearsInBusiness), `만 ${profile.ceoAge}세`];
+  const industries = profile.industries.length > 1 ? `${profile.industries[0]} 외 ${profile.industries.length - 1}` : profile.industries[0];
+  const parts = [profile.region, industries, yearLabel(profile.yearsInBusiness), `만 ${profile.ceoAge}세`];
 
   return (
     <>

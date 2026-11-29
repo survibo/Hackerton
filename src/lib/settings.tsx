@@ -1,7 +1,8 @@
 // 회사 프로필, 회사 사실, 조회 기간. 비회원은 브라우저에만 두고, 로그인하면 계정에 저장한다.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { COMPANY_FACTS, DEFAULT_PROFILE, INDUSTRIES, REGIONS, WINDOW_DAYS, WINDOW_OPTIONS } from '../../shared/constants.js';
+import { COMPANY_FACTS, DEFAULT_PROFILE, WINDOW_DAYS, WINDOW_OPTIONS } from '../../shared/constants.js';
+import { normalizeProfile } from '../../shared/profile.js';
 import type { MeResponse, MeUpdateRequest, Profile } from '../../shared/types.js';
 import { api } from './api.js';
 import { useAuth } from './auth.js';
@@ -14,15 +15,6 @@ const PROFILE_KEY = 'profile';
 const FACTS_KEY = 'facts';
 const WINDOW_KEY = 'windowDays';
 
-function isProfile(value: unknown): value is Profile {
-  const profile = value as Profile | null;
-  return Boolean(profile)
-    && (REGIONS as readonly string[]).includes(profile!.region)
-    && (INDUSTRIES as readonly string[]).includes(profile!.industry)
-    && Number.isFinite(profile!.yearsInBusiness)
-    && Number.isFinite(profile!.ceoAge);
-}
-
 function readStored(key: string): unknown {
   try {
     return JSON.parse(localStorage.getItem(key) ?? 'null');
@@ -31,10 +23,9 @@ function readStored(key: string): unknown {
   }
 }
 
-function loadProfile(): Profile {
-  const stored = readStored(PROFILE_KEY);
-  return isProfile(stored) ? stored : DEFAULT_PROFILE;
-}
+// 예전에 저장한 값(업종 하나)도 읽어 지금 형태로 바꾼다.
+const storedProfile = () => normalizeProfile(readStored(PROFILE_KEY));
+const loadProfile = (): Profile => storedProfile() ?? DEFAULT_PROFILE;
 
 function loadFacts(): Facts {
   const stored = (readStored(FACTS_KEY) ?? {}) as Record<string, unknown>;
@@ -67,7 +58,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const me = useMe();
   const [localProfile, setLocalProfile] = useState(loadProfile);
-  const [localConfigured, setLocalConfigured] = useState(() => isProfile(readStored(PROFILE_KEY)));
+  const [localConfigured, setLocalConfigured] = useState(() => storedProfile() !== null);
   const [localFacts, setLocalFacts] = useState(loadFacts);
   const [windowDays, setWindowDaysState] = useState(loadWindowDays);
 

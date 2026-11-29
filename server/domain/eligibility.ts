@@ -1,6 +1,6 @@
 // 자격 판정: 회사 프로필 + 공고 조건 → 충족 / 미충족 / 확인 필요.
 // 순수 함수만 둔다. 조건이 null이면 "공고에서 확인하지 못함"을 뜻한다.
-import { EXTRA_CHECK, NATIONWIDE, VERDICT } from '../../shared/constants.js';
+import { EXTRA_CHECK, NATIONWIDE, OTHER_INDUSTRY, VERDICT } from '../../shared/constants.js';
 import type { Check, Conditions, Judgement, Profile, RequirementState } from '../../shared/types.js';
 
 export const ALL = '전체';
@@ -93,6 +93,21 @@ function checkMembership(
   return { name, verdict: pass ? VERDICT.PASS : VERDICT.FAIL, reason: describe(allowed, pass) };
 }
 
+/**
+ * 업종: 회사의 업종 중 하나라도 대상이면 충족.
+ * 공고에 "기타"(우리 목록으로 분류하지 못한 분야)가 있으면 겹치는 업종이 없어도 미충족으로 단정하지 않는다.
+ */
+function checkIndustry({ industries: allowed }: Conditions, mine: string[]): Check {
+  const name = '업종';
+  if (!allowed || allowed.length === 0) return { name, verdict: VERDICT.UNKNOWN, reason: '공고에서 조건을 확인하지 못함' };
+  const list = allowed.map(normalize);
+  const described = `대상 업종: ${allowed.join(', ')} / 우리 회사: ${mine.join(', ')}`;
+  const matched = list.includes(ALL) || mine.some((industry) => industry !== OTHER_INDUSTRY && list.includes(normalize(industry)));
+  if (matched) return { name, verdict: VERDICT.PASS, reason: described };
+  if (list.includes(OTHER_INDUSTRY)) return { name, verdict: VERDICT.UNKNOWN, reason: `${described} — 분류하기 어려운 분야가 포함돼 있어 원문의 모집 분야를 확인해 주세요` };
+  return { name, verdict: VERDICT.FAIL, reason: `${described} (대상 아님)` };
+}
+
 function checkTarget({ forStartups }: Conditions): Check {
   const name = '신청 대상';
   if (forStartups === null || forStartups === undefined) {
@@ -145,8 +160,7 @@ export function judge(profile: Profile, conditions: Conditions, resolveRequireme
       (allowed, pass) => `대상 업력: ${allowed.join(', ')} / 우리 회사: ${stage}${notTarget(pass)}`),
     checkMembership('대표 나이', conditions.ageBands, ageBand,
       (allowed, pass) => `대상 연령: ${allowed.join(', ')} / 대표: 만 ${profile.ceoAge}세${notTarget(pass)}`),
-    checkMembership('업종', conditions.industries, profile.industry,
-      (allowed, pass) => `대상 업종: ${allowed.join(', ')} / 우리 회사: ${profile.industry}${notTarget(pass)}`),
+    checkIndustry(conditions, profile.industries),
     checkExtraRequirements(conditions, resolveRequirement),
   ].filter((check): check is Check => check !== null);
 

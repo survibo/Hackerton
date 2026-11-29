@@ -4,13 +4,14 @@ import { TRACK_STATUS, VERDICT } from '../shared/constants.js';
 import type { Conditions, Notice, SupportType } from '../shared/types.js';
 import { ageMargin, judge, stageMargin, stageOf } from '../server/domain/eligibility.js';
 import { buildReport, programKey, redactForFreePlan, withoutItems } from '../server/domain/report.js';
+import { normalizeProfile } from '../shared/profile.js';
 import { createRequirementResolver } from '../server/domain/requirements.js';
 import { dueReminders } from '../server/domain/tracking.js';
 import { isQuoted } from '../server/extract/extractor.js';
 import { isTrustworthyRule } from '../server/extract/requirementStructurer.js';
 import { guardByTitle } from '../server/extract/titleGuard.js';
 
-const junho = { region: '서울', yearsInBusiness: 2, industry: 'AI·SW', ceoAge: 34 };
+const junho = { region: '서울', yearsInBusiness: 2, industries: ['AI·SW'], ceoAge: 34 };
 const TODAY = '2026-11-29';
 
 const openToAll: Conditions = {
@@ -106,6 +107,22 @@ test('리포트: 조건 하나 차이는 미충족이 하나뿐인 자금 지원
   expect(report.nearOpen.items.map((item) => item.notice.id)).toEqual(['a']);
   expect(report.nearOpen.items[0].gap).toMatchObject({ name: '지역', margin: null, close: false });
   expect(report.nearMiss.count).toBe(0); // 접수 중인 공고는 마감 쪽에 넣지 않는다
+});
+
+test('업종: 회사 업종 중 하나라도 대상이면 충족하고, 분류하지 못한 분야(기타)가 있으면 미충족으로 단정하지 않는다', () => {
+  const industryOf = (industries: string[], mine: string[]) =>
+    judge({ ...junho, industries: mine }, { ...clear, industries }).checks.find((check) => check.name === '업종')!.verdict;
+  expect(industryOf(['농식품'], ['AI·SW'])).toBe(VERDICT.FAIL);
+  expect(industryOf(['농식품'], ['AI·SW', '농식품'])).toBe(VERDICT.PASS); // 두 분야에 걸친 회사
+  expect(industryOf(['전체'], ['기타'])).toBe(VERDICT.PASS);
+  expect(industryOf(['기타'], ['AI·SW'])).toBe(VERDICT.UNKNOWN);
+  expect(industryOf(['기타'], ['기타'])).toBe(VERDICT.UNKNOWN); // 서로 다른 '기타'일 수 있다
+  expect(industryOf(['농식품', '기타'], ['농식품'])).toBe(VERDICT.PASS);
+  expect(industryOf(['농식품', '기타'], ['AI·SW'])).toBe(VERDICT.UNKNOWN);
+
+  // 업종을 하나만 저장하던 예전 프로필도 읽는다.
+  expect(normalizeProfile({ region: '서울', industry: 'AI·SW', yearsInBusiness: 2, ceoAge: 34 })).toEqual(junho);
+  expect(normalizeProfile({ region: '서울', industries: [], yearsInBusiness: 2, ceoAge: 34 })).toBeNull();
 });
 
 test('조건 하나 차이: 업력과 나이는 얼마나 벗어났는지 재고, 근소한 차이를 앞에 둔다', () => {

@@ -1,5 +1,5 @@
 // LLM에 요구하는 추출 결과의 형태와, 받은 값을 허용 값으로 걸러내는 검증.
-import { AGE_BANDS, ALL_INDUSTRIES, INDUSTRIES, NATIONWIDE, REGIONS, STAGES, SUPPORT_TYPE, SUPPORT_TYPES } from '../../shared/constants.js';
+import { AGE_BANDS, ALL_INDUSTRIES, INDUSTRIES, INDUSTRY_HINTS, NATIONWIDE, OTHER_INDUSTRY, REGIONS, STAGES, SUPPORT_TYPE, SUPPORT_TYPES } from '../../shared/constants.js';
 import type { Evidence, SupportType } from '../../shared/types.js';
 
 // 추출 기준이 바뀌면 올린다. 수집 스크립트가 이전 버전으로 추출한 공고를 다시 추출한다.
@@ -35,7 +35,7 @@ export const EXTRACTION_SCHEMA = {
     regions: nullableList([NATIONWIDE, ...REGIONS], '신청 가능한 지역. "도내", "관내", "○○시 소재"처럼 지역을 한정하거나 특정 지역 센터의 입주·보육 공고면 그 지역. "비수도권"이나 "수도권 제외"면 서울·경기·인천을 뺀 나머지 지역을 모두 나열한다. 지역 제한이 없다고 볼 근거가 있으면 ["전국"]. 판단할 수 없으면 null.'),
     stages: nullableList(STAGES, '신청 가능한 업력 구간 전부. 예: "창업 3년 이내" → 1년미만, 2년미만, 3년미만. 본문에 없으면 null.'),
     ageBands: nullableList(AGE_BANDS, '신청 가능한 대표자 연령대 전부. 예: "만 39세 이하" → 앞의 두 구간. 연령 제한이 없으면 세 구간 모두. 판단할 수 없으면 null.'),
-    industries: nullableList([ALL_INDUSTRIES, ...INDUSTRIES], '신청 가능한 업종. 특정 산업·기술 분야로 한정한 경우만 그 업종을 쓴다. 업종 언급 없이 창업기업·창업자 전반이 대상이면 ["전체"]. 창업기업 대상 공고가 아니라서 판단할 수 없으면 null.'),
+    industries: nullableList([ALL_INDUSTRIES, ...INDUSTRIES], `신청 가능한 업종. 특정 산업·기술 분야로 한정한 경우만 해당하는 업종을 모두 쓴다. 업종 언급 없이 창업기업·창업자 전반이 대상이면 ["전체"]. "딥테크"나 기술창업 전반이 대상이면 기술 업종(AI·SW, 바이오·헬스케어, 제조·하드웨어, 반도체·로봇, 모빌리티·항공·해양, 에너지·환경)을 모두 쓴다. 목록 어디에도 맞지 않는 분야가 있을 때만 "${OTHER_INDUSTRY}"를 쓴다. 창업기업 대상 공고가 아니라서 판단할 수 없으면 null. 업종별 범위 — ${INDUSTRIES.map((industry) => `${industry}: ${INDUSTRY_HINTS[industry]}`).join(' / ')}`),
     extraRequirements: {
       type: 'array',
       items: { type: 'string' },

@@ -1,6 +1,7 @@
 // DB 접근. Supabase에 service_role 키로 접속하므로 이 파일의 함수는 서버에서만 쓴다.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { TRACK_STATUS } from '../shared/constants.js';
+import { normalizeProfile } from '../shared/profile.js';
 import type { AlertEntry, Check, Notice, Plan, Profile, SourceStatus, TrackStatus, Verdict } from '../shared/types.js';
 import type { Answers, RequirementRule, RequirementRules } from './domain/requirements.js';
 import type { Tracked } from './domain/tracking.js';
@@ -121,7 +122,7 @@ export interface Subscriber {
 const toSubscriber = (row: any): Subscriber => ({
   userId: row.user_id,
   email: row.email,
-  profile: row.profile,
+  profile: normalizeProfile(row.profile),
   facts: row.facts ?? {},
   plan: row.plan,
   notifyEmail: row.notify_email,

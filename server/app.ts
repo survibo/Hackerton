@@ -2,7 +2,8 @@
 import { randomBytes } from 'node:crypto';
 import { Hono, type Context } from 'hono';
 import { z } from 'zod';
-import { APP_NAME, INDUSTRIES, REGIONS, TRACK_STATUS, TRACK_STATUSES, WINDOW_DAYS, WINDOW_OPTIONS } from '../shared/constants.js';
+import { APP_NAME, INDUSTRIES, MAX_PROFILE_INDUSTRIES, REGIONS, TRACK_STATUS, TRACK_STATUSES, WINDOW_DAYS, WINDOW_OPTIONS } from '../shared/constants.js';
+import { normalizeProfile } from '../shared/profile.js';
 import type { AlertsResponse, MeResponse, MetaResponse, ReportResponse } from '../shared/types.js';
 import {
   countAlertsSince, countNotices, db, ensureSubscriber, listAlerts, listSourceStatus, loadAnswers, loadNotices, loadRules,
@@ -20,12 +21,13 @@ import { KSTARTUP } from './sources/kstartup.js';
 
 const NEW_VISIT_GAP_MS = 30 * 60 * 1000; // 이보다 오래 비웠다가 오면 새 방문으로 본다
 
-const profileSchema = z.object({
+// 예전 화면은 업종을 하나(industry)만 보낸다. 열려 있던 탭이 깨지지 않게 받아서 지금 형태로 바꾼다.
+const profileSchema = z.preprocess(normalizeProfile, z.object({
   region: z.enum(REGIONS),
-  industry: z.enum(INDUSTRIES),
+  industries: z.array(z.enum(INDUSTRIES)).min(1).max(MAX_PROFILE_INDUSTRIES),
   yearsInBusiness: z.number().min(-1).max(100),
   ceoAge: z.number().int().min(15).max(100),
-});
+}));
 const reportSchema = z.object({
   profile: profileSchema,
   facts: z.record(z.string(), z.unknown()).optional(),

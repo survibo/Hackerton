@@ -8,10 +8,10 @@ export type TrackStatus = ValueOf<typeof TRACK_STATUS>;
 export type DeadlineKind = ValueOf<typeof DEADLINE_KIND>;
 export type Plan = 'free' | 'paid';
 
-/** 회사 프로필. yearsInBusiness가 음수면 예비창업자. */
+/** 회사 프로필. yearsInBusiness가 음수면 예비창업자. industries는 하나 이상이고 하나라도 겹치면 업종을 충족한다. */
 export interface Profile {
   region: string;
-  industry: string;
+  industries: string[];
   yearsInBusiness: number;
   ceoAge: number;
 }
