@@ -66,6 +66,11 @@ export function toNotice(row) {
   };
 }
 
+/** 최신 공고 1페이지만 가져온다(기간 필터 없음). 신규 공고 폴링용. */
+export async function fetchLatestNotices() {
+  return (await fetchPage(1)).map(toNotice);
+}
+
 /** 접수 마감일이 since(YYYY-MM-DD) 이후인 공고를 모두 가져온다. */
 export async function fetchNoticesSince(since) {
   const notices = [];

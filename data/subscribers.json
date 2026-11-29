@@ -1,0 +1,13 @@
+{
+ "guest": {
+  "id": "guest",
+  "email": null,
+  "profile": {
+   "region": "서울",
+   "industry": "AI·SW",
+   "yearsInBusiness": 2,
+   "ceoAge": 34
+  },
+  "ntfyTopic": "jiwon-62f26c7a4c"
+ }
+}

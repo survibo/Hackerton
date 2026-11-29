@@ -39,7 +39,7 @@ function renderPage(posts) {
   button{background:#1d3a6e;color:#fff;border:0;padding:10px 18px;border-radius:4px;font:inherit;cursor:pointer}
 </style></head><body>
 <header><strong>테스트 창업지원센터 · 공지사항</strong><br>
-<small>시연용 가상 게시판입니다. 공식 API가 없는 기관 게시판을 대신합니다.</small></header>
+<small>시연용 가상 게시판입니다. 공식 API가 없는 기관 게시판을 대신합니다. <a href="/live.html">← 실시간 알림으로 돌아가기</a></small></header>
 <form method="post" action="/board/posts">
   <strong>새 공고 올리기</strong>
   <input name="title" value="${escapeHtml(DRAFT.title)}" required>

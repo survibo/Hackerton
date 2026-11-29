@@ -1,7 +1,8 @@
 import test from 'node:test';
+import { guardByTitle } from '../src/extract/titleGuard.js';
 import assert from 'node:assert/strict';
 import { judge, stageOf, ageBandOf, VERDICT } from '../src/domain/eligibility.js';
-import { buildReport } from '../src/domain/report.js';
+import { buildReport, programKey, redactForFreePlan } from '../src/domain/report.js';
 
 const junho = { region: '서울', yearsInBusiness: 2, industry: 'AI·SW', ceoAge: 34 };
 
@@ -71,4 +72,93 @@ test('조회 기간을 늘리면 더 오래전에 마감된 공고도 포함한�
   const old = { id: '9월', applyEnd: '2026-09-01', supportType: '보조금', maxAmountKrw: 900_000_000, conditions: openToAll };
   assert.equal(buildReport(junho, [old], '2026-11-29', 30).missedFunding.count, 0);
   assert.equal(buildReport(junho, [old], '2026-11-29', 365).missedFunding.grant.totalMaxAmountKrw, 900_000_000);
+});
+
+test('판정할 수 없는 추가 조건이 있으면 충족으로 세지 않는다', () => {
+  assert.equal(judge(junho, { ...openToAll, extraRequirements: [] }).verdict, VERDICT.PASS);
+  const result = judge(junho, { ...openToAll, extraRequirements: ['투자 유치 실적 1천만 원 이상'] });
+  assert.equal(result.verdict, VERDICT.UNKNOWN);
+  assert.match(result.checks.at(-1).reason, /투자 유치 실적/);
+});
+
+test('같은 사업의 차수·기간연장 공고는 한 건으로 묶는다', () => {
+  assert.equal(
+    programKey('2026년 특허출원·등록 비용 바우처 지원사업 (상반기 / 5차)'),
+    programKey('2026년 특허출원·등록 비용 바우처 지원사업 (하반기 1차)'),
+  );
+  assert.notEqual(programKey('바른동행 3차 모집'), programKey('바른동행 SEED 투자 프로그램 참여기업 모집'));
+
+  const round = (id, title, applyEnd, maxAmountKrw) => ({ id, title, applyEnd, supportType: '보조금', maxAmountKrw, conditions: openToAll });
+  const report = buildReport(junho, [
+    round('a', '특허 바우처 지원사업 (상반기 / 5차)', '2026-11-01', 2_500_000),
+    round('b', '특허 바우처 지원사업 (하반기 1차)', '2026-11-20', 2_500_000),
+  ], '2026-11-29');
+  assert.equal(report.missedFunding.count, 1);
+  assert.equal(report.missedFunding.items[0].rounds, 2);
+  assert.equal(report.missedFunding.grant.totalMaxAmountKrw, 2_500_000);
+});
+
+test('마감된 공고는 마감 당시의 업력으로 판정한다', () => {
+  // 지금 2년 차(3년미만 구간). 1년 전에는 1년 차였으므로 "2년미만" 대상 공고에 자격이 있었다.
+  const under2 = { id: 'x', title: '초기기업 지원', applyEnd: '2025-12-01', supportType: '보조금', maxAmountKrw: 10_000_000, conditions: { ...openToAll, stages: ['2년미만'] } };
+  assert.equal(buildReport(junho, [under2], '2026-11-29', 365).missedFunding.count, 1);
+  const openNow = { ...under2, applyEnd: '2026-12-10' };
+  assert.equal(buildReport(junho, [openNow], '2026-11-29', 365).open.count, 0);
+});
+
+test('무료 플랜은 목록마다 앞의 3건만 판정 근거를 내려준다', () => {
+  const notices = Array.from({ length: 5 }, (_, i) => ({
+    id: `n${i}`, title: `서로 다른 사업 ${'가나다라마'[i]}`, applyEnd: '2026-12-10', supportType: '보조금', maxAmountKrw: 1_000_000,
+    conditions: openToAll, evidence: { amount: '최대 100만원' },
+  }));
+  const free = redactForFreePlan(buildReport(junho, notices, '2026-11-29'));
+  assert.equal(free.open.items[2].locked, undefined);
+  assert.equal(free.open.items[3].locked, true);
+  assert.equal(free.open.items[3].checks[0].reason, null);
+  assert.deepEqual(free.open.items[3].notice.evidence, {});
+  assert.equal(free.open.grant.totalMaxAmountKrw, 5_000_000); // 요약 숫자는 그대로
+});
+
+test('헤드라인: 확정 금액과 "추가 조건만 맞았다면"의 최대 금액을 따로 낸다', () => {
+  const grant = (id, title, applyEnd, maxAmountKrw, conditions) => ({ id, title, applyEnd, supportType: '보조금', maxAmountKrw, conditions });
+  const clear = { ...openToAll, extraRequirements: [] };
+  const report = buildReport(junho, [
+    grant('a', '확정 사업', '2026-11-10', 10_000_000, clear),
+    grant('b', '투자 실적 필요 사업', '2026-10-05', 100_000_000, { ...openToAll, extraRequirements: ['투자 유치 실적'] }),
+    grant('c', '업종 불명 사업', '2026-10-06', 500_000_000, { ...clear, industries: null }),
+  ], '2026-11-29', 365);
+
+  assert.equal(report.headline.confirmedKrw, 10_000_000);
+  assert.equal(report.headline.maxKrw, 110_000_000); // 기본 자격을 확인하지 못한 c는 넣지 않는다
+  assert.equal(report.headline.biggest.title, '투자 실적 필요 사업');
+  assert.equal(report.headline.latest.title, '확정 사업');
+  assert.equal(report.missedConditional.count, 1);
+  assert.equal(report.needsCheck.count, 1);
+  const october = report.monthly.find((entry) => entry.month === '2026-10');
+  assert.deepEqual([october.confirmedKrw, october.conditionalKrw], [0, 100_000_000]);
+  assert.equal(report.monthly.length, 12);
+});
+
+test('조건 하나 차이: 미충족이 하나뿐인 자금 지원만 모으고 무엇이 다른지 알려준다', () => {
+  const grant = (id, title, conditions, supportType = '보조금') => ({ id, title, applyEnd: '2026-12-20', supportType, maxAmountKrw: 10_000_000, conditions });
+  const clear = { ...openToAll, extraRequirements: [] };
+  const report = buildReport(junho, [
+    grant('a', '부산 기업 지원', { ...clear, regions: ['부산'] }),
+    grant('b', '부산 바이오 지원', { ...clear, regions: ['부산'], industries: ['바이오·헬스'] }), // 두 가지가 다르다
+    grant('c', '부산 교육', { ...clear, regions: ['부산'] }, '비현금'),
+    grant('d', '주관기관 모집', { ...clear, forStartups: false }),
+  ], '2026-11-29', 365);
+
+  assert.deepEqual(report.nearMiss.items.map((item) => item.notice.id), ['a']);
+  assert.equal(report.nearMiss.items[0].gap.name, '지역');
+});
+
+test('제목 검사: 제목이 대상을 좁히는데 조건이 열려 있으면 확인하지 못한 것으로 낮춘다', () => {
+  const notice = (title, conditions) => guardByTitle({ title, conditions: { ...openToAll, ...conditions } }).conditions;
+  assert.equal(notice('보령시 청년창업 육성사업 모집', {}).ageBands, null);
+  assert.equal(notice('보령시 청년창업 육성사업 모집', {}).regions, null);
+  assert.equal(notice('[경남] 함안군 지원사업', {}).regions, null);
+  assert.deepEqual(notice('2026년 창업기업 상시 모집 공고', {}).regions, ['전국']); // "상시"는 지명이 아니다
+  assert.deepEqual(notice('부산시 창업 지원', { regions: ['부산'] }).regions, ['부산']); // 이미 좁혀져 있으면 그대로
+  assert.deepEqual(notice('청년 창업 지원', { ageBands: ['만 20세 이상 ~ 만 39세 이하'] }).ageBands, ['만 20세 이상 ~ 만 39세 이하']);
 });

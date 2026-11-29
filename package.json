@@ -6,7 +6,9 @@
   "scripts": {
     "test": "node --test",
     "start": "node --env-file=.env src/server.js",
+    "css": "npx --yes tailwindcss@3.4.17 -c tailwind.config.cjs -i tailwind.input.css -o public/vendor/tailwind.css --minify",
     "collect": "node --env-file=.env scripts/build-notices.js",
+    "collect:bizinfo": "node --env-file=.env scripts/build-bizinfo.js",
     "reset": "node -e \"for (const f of ['data/board.json','data/watch-state.json']) require('fs').rmSync(f,{force:true})\""
   },
   "keywords": [],

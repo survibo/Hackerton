@@ -3,121 +3,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>놓친 지원금 찾기</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    body { font-family: 'Pretendard', 'Malgun Gothic', system-ui, sans-serif; }
-    .locked { filter: blur(5px); user-select: none; pointer-events: none; }
-  </style>
+  <title>놓친 지원금 · 자격이 됐는데 못 받은 돈을 계산해 드립니다</title>
+  <link rel="stylesheet" href="/vendor/tailwind.css">
+  <link rel="stylesheet" href="/site.css">
 </head>
-<body class="bg-slate-50 text-slate-900">
-  <header class="bg-white border-b">
-    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-2">
-      <div>
-        <h1 class="text-xl font-bold">놓친 지원금 찾기</h1>
-        <p class="text-sm text-slate-500">자격이 되는데 놓친 지원사업을 금액으로 보여주고, 새 공고는 먼저 알려드립니다.</p>
-      </div>
-      <p id="data-badge" class="text-xs text-slate-500"></p>
-    </div>
-  </header>
+<body class="bg-[#0a0b10] text-slate-900 antialiased" data-page="home">
+  <div id="site-header"></div>
 
-  <main class="max-w-6xl mx-auto px-4 py-6 grid lg:grid-cols-3 gap-6">
-    <div class="lg:col-span-2 space-y-6">
-      <form id="profile-form" class="bg-white rounded-xl border p-5">
-        <h2 class="font-semibold mb-3">우리 회사 정보</h2>
-        <div class="grid grid-cols-2 md:grid-cols-5 gap-3 text-sm">
-          <label class="block">지역
-            <select name="region" class="mt-1 w-full border rounded-lg px-2 py-2"></select></label>
-          <label class="block">업력(년)
-            <input name="yearsInBusiness" type="number" min="0" max="50" step="0.5" class="mt-1 w-full border rounded-lg px-2 py-2" required></label>
-          <label class="block">업종
-            <select name="industry" class="mt-1 w-full border rounded-lg px-2 py-2"></select></label>
-          <label class="block">대표 나이(만)
-            <input name="ceoAge" type="number" min="15" max="99" class="mt-1 w-full border rounded-lg px-2 py-2" required></label>
-          <label class="block">조회 기간
-            <select name="windowDays" class="mt-1 w-full border rounded-lg px-2 py-2"></select></label>
-        </div>
-        <button class="mt-4 w-full md:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg px-6 py-2.5">
-          놓친 지원금 찾기
-        </button>
-        <span id="form-error" class="ml-3 text-sm text-red-600"></span>
-      </form>
-
-      <section id="report" class="space-y-6 hidden">
-        <div id="summary" class="grid grid-cols-2 xl:grid-cols-4 gap-4"></div>
-        <div class="bg-white rounded-xl border">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b px-5 pt-4">
-            <nav id="tabs" class="flex gap-1 text-sm"></nav>
-            <label class="flex items-center gap-2 text-xs text-slate-500 pb-2">
-              <input id="paid-toggle" type="checkbox"> 유료 플랜 미리보기
-            </label>
-          </div>
-          <ul id="notice-list" class="divide-y"></ul>
-        </div>
-        <p class="text-xs text-slate-500">
-          금액은 공고 본문에 명시된 지원 한도(최대) 기준이며 선정을 보장하지 않습니다.
-          자격 판정은 참고용이며 최종 확인은 공고 원문으로 하시기 바랍니다.
+  <main class="hero-bg text-white min-h-[calc(100vh-3.5rem)]">
+    <div class="max-w-6xl mx-auto px-4 py-8 md:py-10 grid lg:grid-cols-12 gap-8 items-start">
+      <div class="lg:col-span-8 min-w-0">
+        <p class="inline-flex items-center gap-2 text-xs font-semibold text-slate-200 glass rounded-full px-3 py-1">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot"></span>
+          <span id="data-badge">실제 공고 데이터를 불러오는 중</span>
         </p>
-      </section>
+        <div id="hero-result" class="mt-5 min-h-[21rem]">
+          <h1 class="text-3xl md:text-5xl font-extrabold leading-tight">자격이 됐는데 못 받은 돈,<br><span class="loss">얼마인지 알고 계신가요?</span></h1>
+          <div class="skeleton h-20 mt-6 max-w-xl"></div>
+          <div class="skeleton h-20 mt-4 max-w-2xl"></div>
+        </div>
+      </div>
 
-      <section id="plans" class="bg-white rounded-xl border p-5 transition-shadow">
-        <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 class="font-semibold">요금 안내</h2>
-          <p class="text-xs text-slate-500">표시된 가격은 예시 가격이며 실제 결제는 없습니다.</p>
-        </div>
-        <p class="text-sm text-slate-600 mt-1">알림은 무료입니다. 자격 판정 근거와 놓친 금액 리포트 전체는 유료입니다.</p>
-        <div class="grid md:grid-cols-3 gap-4 mt-4 text-sm">
-          <div class="rounded-xl border p-4 flex flex-col">
-            <h3 class="font-semibold">무료</h3>
-            <p class="mt-1"><span class="text-2xl font-bold">0원</span></p>
-            <ul class="mt-3 space-y-1.5 text-slate-700 flex-1 list-disc pl-4">
-              <li>새 공고 푸시 알림 (ntfy)</li>
-              <li>놓친 공고 건수와 금액 요약</li>
-              <li>공고 3건까지 판정 근거 확인</li>
-            </ul>
-            <button type="button" data-plan-action="preview-free" class="mt-4 w-full border rounded-lg px-3 py-2 text-slate-700 hover:bg-slate-50">무료 화면으로 보기</button>
-          </div>
-          <div class="rounded-xl border-2 border-indigo-500 p-4 flex flex-col">
-            <h3 class="font-semibold text-indigo-700">유료</h3>
-            <p class="mt-1"><span class="text-2xl font-bold">월 29,000원</span> <span class="text-xs text-slate-500">예시 가격</span></p>
-            <ul class="mt-3 space-y-1.5 text-slate-700 flex-1 list-disc pl-4">
-              <li>전체 공고의 판정 근거와 금액 근거</li>
-              <li>놓친 금액 리포트 상세</li>
-              <li>감시 사이트 직접 추가 <span class="text-xs text-slate-500">(예정)</span></li>
-            </ul>
-            <button type="button" data-plan-action="preview-paid" class="mt-4 w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg px-3 py-2">유료 화면 미리보기 (결제 없음)</button>
-          </div>
-          <div class="rounded-xl border border-dashed p-4 flex flex-col bg-slate-50">
-            <h3 class="font-semibold text-slate-600">팀 <span class="text-xs font-normal text-slate-500">(예정)</span></h3>
-            <p class="mt-1"><span class="text-2xl font-bold text-slate-500">월 79,000원</span> <span class="text-xs text-slate-500">예시 가격</span></p>
-            <ul class="mt-3 space-y-1.5 text-slate-600 flex-1 list-disc pl-4">
-              <li>유료 플랜 전체 기능</li>
-              <li>여러 회사 프로필 관리 <span class="text-xs">(예정)</span></li>
-              <li>팀원과 알림 공유 <span class="text-xs">(예정)</span></li>
-            </ul>
-            <button type="button" disabled class="mt-4 w-full border rounded-lg px-3 py-2 text-slate-400 cursor-not-allowed">준비 중</button>
-          </div>
-        </div>
-        <p id="plan-status" class="mt-3 text-xs text-slate-500"></p>
-        <p class="mt-1 text-xs text-slate-500">결제 경로: 창업 지원 프로그램의 AI 솔루션 비용 지원 활용 가능성은 발표 자료 참조.</p>
-      </section>
+      <div class="lg:col-span-4 lg:row-span-2 min-w-0 bg-white text-slate-900 rounded-2xl shadow-2xl shadow-black/40 p-5">
+        <h2 class="font-extrabold text-lg">우리 회사로 계산하기</h2>
+        <p class="text-xs text-slate-500 mt-0.5 mb-4">네 가지만 바꾸면 됩니다. 가입은 필요 없습니다.</p>
+        <form id="profile-form" class="min-h-[19rem]"></form>
+        <p id="form-error" class="mt-2 text-sm text-red-600"></p>
+        <p class="mt-1 text-xs text-slate-500 leading-relaxed">공고에 적힌 기업당 최대 한도를 더한 값이며, 모두 신청해 모두 선정된 경우의 상한입니다. 확정은 모든 조건을 충족한 마감 보조금, 최대는 추가 요건 하나만 맞았다면 받을 수 있었던 금액까지 더한 값입니다.</p>
+      </div>
+      <div id="hero-chart" class="lg:col-span-8 min-w-0"></div>
     </div>
-
-    <aside class="space-y-4">
-      <div class="bg-white rounded-xl border p-5">
-        <h2 class="font-semibold">실시간 감시</h2>
-        <p class="text-xs text-slate-500 mt-1">공식 API가 없는 게시판을 주기적으로 확인하고, 새 공고의 자격을 판정해 알려드립니다.</p>
-        <ul id="watching" class="mt-3 space-y-2 text-sm"></ul>
-        <p id="channel-hint" class="mt-3 text-xs text-slate-500"></p>
-      </div>
-      <div class="bg-white rounded-xl border p-5">
-        <h2 class="font-semibold">알림 내역</h2>
-        <ul id="alerts" class="mt-3 space-y-3 text-sm"></ul>
-      </div>
-    </aside>
   </main>
 
-  <script type="module" src="/app.js"></script>
-  <script type="module" src="/plans.js"></script>
+  <div id="site-footer"></div>
+  <script defer src="/vendor/supabase.js"></script>
+  <script type="module" src="/layout.js"></script>
+  <script type="module" src="/home.js"></script>
+  <script type="module" src="/auth.js"></script>
 </body>
 </html>

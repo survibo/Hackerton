@@ -1,0 +1,2219 @@
+[
+ {
+  "id": "board-kaia-rnd-notice-b457b874e21d",
+  "source": "국토교통과학기술진흥원(KAIA) 국토교통R&D 공고",
+  "title": "(재공고-국-제29호) 2026년 국토교통연구기획 사업 제2차 시행 재공고",
+  "org": "국토교통과학기술진흥원(KAIA) 국토교통R&D 공고",
+  "category": "기관 게시판",
+  "url": "https://www.kaia.re.kr/KAIA/contents/K30101000000.do?schM=view&id=20260820101844013278",
+  "applyStart": null,
+  "applyEnd": "2026-08-27",
+  "conditions": {
+   "forStartups": null,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": null,
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-kaia-rnd-notice-faf1e9f2d814",
+  "source": "국토교통과학기술진흥원(KAIA) 국토교통R&D 공고",
+  "title": "(공고-국-제29호) 2026년 국토교통연구기획 사업 제2차 시행 공고",
+  "org": "국토교통과학기술진흥원(KAIA) 국토교통R&D 공고",
+  "category": "기관 게시판",
+  "url": "https://www.kaia.re.kr/KAIA/contents/K30101000000.do?schM=view&id=20260716111420013221",
+  "applyStart": null,
+  "applyEnd": "2026-08-18",
+  "conditions": {
+   "forStartups": false,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": null,
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-cbtp-business-notice-42ddc572b991",
+  "source": "충북테크노파크 사업공고",
+  "title": "충북 K-방산 델타클럽 회원사 모집 공고",
+  "org": "충북테크노파크 사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.cbtp.or.kr/bbs/view.do?key=2608180019&pstSn=2611200001&pageIndex=1&pageSize=10",
+  "applyStart": null,
+  "applyEnd": "2026-12-15",
+  "conditions": {
+   "forStartups": null,
+   "regions": [
+    "충북"
+   ],
+   "stages": null,
+   "ageBands": null,
+   "industries": [
+    "기타"
+   ],
+   "extraRequirements": []
+  },
+  "supportType": "비현금",
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": null,
+   "industry": "사업분야 방위산업",
+   "amount": null
+  }
+ },
+ {
+  "id": "board-utp-support-notice-b5c7a6210add",
+  "source": "울산테크노파크 지원사업공고",
+  "title": "대중소 상생협력 공동개발 및 특허기술 교류회 참가기업 모집",
+  "org": "울산테크노파크 지원사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.utp.or.kr/board/board.php?bo_table=sub0203_02&wr_id=668&mnuno=M0000019&menu_group=1&sno=0103",
+  "applyStart": null,
+  "applyEnd": "2024-06-20",
+  "conditions": {
+   "forStartups": false,
+   "regions": [
+    "울산"
+   ],
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": [
+    "HD현대중공업 및 지역 중소기업 대상 대중소 상생협력 교류회 참가"
+   ]
+  },
+  "supportType": "비현금",
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "ㅇ (참여기업) HD현대중공업 및 지역 중소기업",
+   "industry": "ㅇ (주요내용) 선박 및 생산현장 적용 기술(제품) 공동개발 및 특허 기술이전 상담",
+   "amount": null
+  }
+ },
+ {
+  "id": "board-sjtp-business-notice-b984396a9eaa",
+  "source": "세종테크노파크 사업공고",
+  "title": "[2026-087호]2027년 스마트 제조혁신 지원사업 통합공고",
+  "org": "세종테크노파크 사업공고",
+  "category": "기관 게시판",
+  "url": "https://sjtp.or.kr/bbs/board.php?bo_table=business01&wr_id=2001",
+  "applyStart": null,
+  "applyEnd": "2027-12-31",
+  "conditions": {
+   "forStartups": null,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": null,
+   "industry": "사업분야 스마트공장",
+   "amount": null
+  }
+ },
+ {
+  "id": "board-kaia-rnd-notice-783be88d5acb",
+  "source": "국토교통과학기술진흥원(KAIA) 국토교통R&D 공고",
+  "title": "(재공고-국-제27호) 2026년 국토교통연구기획 사업 제1차 시행 재공고",
+  "org": "국토교통과학기술진흥원(KAIA) 국토교통R&D 공고",
+  "category": "기관 게시판",
+  "url": "https://www.kaia.re.kr/KAIA/contents/K30101000000.do?schM=view&id=20260430142652013084",
+  "applyStart": null,
+  "applyEnd": "2026-05-15",
+  "conditions": {
+   "forStartups": false,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": null,
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-cbtp-business-notice-bd4dacb5c5f1",
+  "source": "충북테크노파크 사업공고",
+  "title": "충북 K-방산 전문가 모집 공고",
+  "org": "충북테크노파크 사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.cbtp.or.kr/bbs/view.do?key=2608180019&pstSn=2611180002&pageIndex=1&pageSize=10",
+  "applyStart": null,
+  "applyEnd": "2026-12-08",
+  "conditions": {
+   "forStartups": false,
+   "regions": [
+    "충북"
+   ],
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "충북 K-방산 전문가 모집 공고",
+   "industry": "사업분야 방위산업",
+   "amount": null
+  }
+ },
+ {
+  "id": "board-kaia-rnd-notice-fc60d99777fb",
+  "source": "국토교통과학기술진흥원(KAIA) 국토교통R&D 공고",
+  "title": "(공고-국-제28호) 2026년 협력거점형 국토교통 국제협력 연구개발사업(다자협력형) 시행 공고",
+  "org": "국토교통과학기술진흥원(KAIA) 국토교통R&D 공고",
+  "category": "기관 게시판",
+  "url": "https://www.kaia.re.kr/KAIA/contents/K30101000000.do?schM=view&id=20260424150622013074",
+  "applyStart": null,
+  "applyEnd": "2026-05-28",
+  "conditions": {
+   "forStartups": null,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": null,
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-utp-support-notice-e5e0591862b3",
+  "source": "울산테크노파크 지원사업공고",
+  "title": "울산 스타기업 지원사업 지원기업 모집 공고(2차)",
+  "org": "울산테크노파크 지원사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.utp.or.kr/board/board.php?bo_table=sub0203_02&wr_id=661&mnuno=M0000019&menu_group=1&sno=0103",
+  "applyStart": null,
+  "applyEnd": "2023-07-31",
+  "conditions": {
+   "forStartups": null,
+   "regions": [
+    "울산"
+   ],
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": null,
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-sjtp-business-notice-1d244b2cc769",
+  "source": "세종테크노파크 사업공고",
+  "title": "[2026-049호] 세종테크밸리 첨단기업 유치 임차료 지원사업 참여기업(임차기업) 모집 수정 공고",
+  "org": "세종테크노파크 사업공고",
+  "category": "기관 게시판",
+  "url": "https://sjtp.or.kr/bbs/board.php?bo_table=business01&wr_id=1974",
+  "applyStart": null,
+  "applyEnd": "2026-12-31",
+  "conditions": {
+   "forStartups": null,
+   "regions": [
+    "세종"
+   ],
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": "융자",
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "임대기업에 대한 자세한 정보는홈페이지의 공지글을 참조 바랍니다.",
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-cbtp-business-notice-522dffa622db",
+  "source": "충북테크노파크 사업공고",
+  "title": "충북 연구개발장비 공동활용 기업애로상담 프로그램 수요기업 모집 공고",
+  "org": "충북테크노파크 사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.cbtp.or.kr/bbs/view.do?key=2608180019&pstSn=2610131295&pageIndex=1&pageSize=10",
+  "applyStart": null,
+  "applyEnd": "2026-12-11",
+  "conditions": {
+   "forStartups": null,
+   "regions": [
+    "충북"
+   ],
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": "비현금",
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "충북 연구개발장비 공동활용 기업애로상담 프로그램 수요기업 모집 공고",
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-utp-support-notice-589146dc5e31",
+  "source": "울산테크노파크 지원사업공고",
+  "title": "예비(Pre)스타기업 3차 모집공고",
+  "org": "울산테크노파크 지원사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.utp.or.kr/board/board.php?bo_table=sub0203_02&wr_id=667&mnuno=M0000019&menu_group=1&sno=0103",
+  "applyStart": null,
+  "applyEnd": "2023-08-18",
+  "conditions": {
+   "forStartups": null,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": null,
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-kaia-rnd-notice-7d27566042a4",
+  "source": "국토교통과학기술진흥원(KAIA) 국토교통R&D 공고",
+  "title": "(공고-국-제27호) 2026년 국토교통연구기획 사업 제1차 시행 공고",
+  "org": "국토교통과학기술진흥원(KAIA) 국토교통R&D 공고",
+  "category": "기관 게시판",
+  "url": "https://www.kaia.re.kr/KAIA/contents/K30101000000.do?schM=view&id=20260327110600013015",
+  "applyStart": null,
+  "applyEnd": "2026-04-28",
+  "conditions": {
+   "forStartups": false,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": null,
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-sjtp-business-notice-a66b84a862a6",
+  "source": "세종테크노파크 사업공고",
+  "title": "[2026-020호] 2026년 기술닥터제 지원사업 참여기업 모집공고",
+  "org": "세종테크노파크 사업공고",
+  "category": "기관 게시판",
+  "url": "https://sjtp.or.kr/bbs/board.php?bo_table=business01&wr_id=1942",
+  "applyStart": null,
+  "applyEnd": "2026-12-31",
+  "conditions": {
+   "forStartups": null,
+   "regions": [
+    "세종"
+   ],
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": "비현금",
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": null,
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-cbtp-business-notice-eb984f1790bb",
+  "source": "충북테크노파크 사업공고",
+  "title": "충북연구개발장비 공동활용 장비멘토(단) 수시 모집 공고",
+  "org": "충북테크노파크 사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.cbtp.or.kr/bbs/view.do?key=2608180019&pstSn=2610131296&pageIndex=1&pageSize=10",
+  "applyStart": null,
+  "applyEnd": "2026-11-30",
+  "conditions": {
+   "forStartups": false,
+   "regions": [
+    "충북"
+   ],
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "충북연구개발장비 공동활용 장비멘토(단) 수시 모집 공고, 접수기간 2026-06-01 ~ 2026-11-30",
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-utp-support-notice-0e0e9179fa29",
+  "source": "울산테크노파크 지원사업공고",
+  "title": "울산 글로컬기업 지원사업 지원기업 모집 공고(2차)",
+  "org": "울산테크노파크 지원사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.utp.or.kr/board/board.php?bo_table=sub0203_02&wr_id=663&mnuno=M0000019&menu_group=1&sno=0103",
+  "applyStart": null,
+  "applyEnd": "2023-07-31",
+  "conditions": {
+   "forStartups": null,
+   "regions": [
+    "울산"
+   ],
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": null,
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-knu-startup-notice-89f2a3e1c3bb",
+  "source": "경북대학교 창업지원단 공지사항",
+  "title": "[IBK 창공] 2027년 상반기 대구 4기 혁신창업기업 모집(~11.13(금) 14시 까지)",
+  "org": "경북대학교 창업지원단 공지사항",
+  "category": "기관 게시판",
+  "url": "https://startup.knu.ac.kr/bbs/board.php?bo_table=noti2&wr_id=756",
+  "applyStart": null,
+  "applyEnd": "2026-11-13",
+  "conditions": {
+   "forStartups": true,
+   "regions": [
+    "대구"
+   ],
+   "stages": [
+    "1년미만",
+    "2년미만",
+    "3년미만",
+    "5년미만",
+    "7년미만"
+   ],
+   "ageBands": null,
+   "industries": [
+    "전체"
+   ],
+   "extraRequirements": []
+  },
+  "supportType": "비현금",
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "모집대상 : 공고일 기준 7년 이내 창업기업",
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-kaia-rnd-notice-67b7eaf565e7",
+  "source": "국토교통과학기술진흥원(KAIA) 국토교통R&D 공고",
+  "title": "(재공고-국-제25호) 2026년 건설 전주기 안전혁신 기술개발 사업 시행 재공고",
+  "org": "국토교통과학기술진흥원(KAIA) 국토교통R&D 공고",
+  "category": "기관 게시판",
+  "url": "https://www.kaia.re.kr/KAIA/contents/K30101000000.do?schM=view&id=20260227192729012968",
+  "applyStart": null,
+  "applyEnd": null,
+  "conditions": {
+   "forStartups": null,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": null,
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-cbtp-other-notice-aa941bd896c0",
+  "source": "충북테크노파크 타기관공고",
+  "title": "[충북기업진흥원] 2026 광역이음 기업-인재 동반성장 지원사업 모집공고",
+  "org": "충북테크노파크 타기관공고",
+  "category": "기관 게시판",
+  "url": "https://www.cbtp.or.kr/bbs/view.do?key=2608260003&pstSn=2607210001&pageIndex=1&pageSize=10",
+  "applyStart": null,
+  "applyEnd": null,
+  "conditions": {
+   "forStartups": false,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": null,
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-sjtp-business-notice-d0c605ca17b6",
+  "source": "세종테크노파크 사업공고",
+  "title": "2026년 세종RISE센터 분야별 전문가 모집 공고",
+  "org": "세종테크노파크 사업공고",
+  "category": "기관 게시판",
+  "url": "https://sjtp.or.kr/bbs/board.php?bo_table=business01&wr_id=1936",
+  "applyStart": null,
+  "applyEnd": "2026-12-31",
+  "conditions": {
+   "forStartups": false,
+   "regions": [
+    "세종"
+   ],
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "2026년 세종RISE센터 분야별 전문가 모집 공고",
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-cbtp-business-notice-f3b921e4967c",
+  "source": "충북테크노파크 사업공고",
+  "title": "[충북TP-한국발명진흥회] 충북TP 유망기업 IP투자연계 지식재산평가 지원사업 재공고",
+  "org": "충북테크노파크 사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.cbtp.or.kr/bbs/view.do?key=2608180019&pstSn=2605280003&pageIndex=1&pageSize=10",
+  "applyStart": null,
+  "applyEnd": "2026-12-05",
+  "conditions": {
+   "forStartups": true,
+   "regions": [
+    "충북"
+   ],
+   "stages": null,
+   "ageBands": null,
+   "industries": [
+    "전체"
+   ],
+   "extraRequirements": [
+    "공개된 출원 특허 또는 등록된 특허·상표권 보유",
+    "투자유치를 목적으로 지식재산 가치평가를 희망하는 기술기반 중소기업 또는 중견기업"
+   ]
+  },
+  "supportType": "보조금",
+  "maxAmountKrw": 15000000,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "신청일 현재, 공개된 출원 특허 또는 등록된 특허·상표권을 보유한 기업 / 충북도 내 소재 기업",
+   "industry": "기술기반 중소기업 및 중견기업 대상",
+   "amount": "기업당 최대 1,500만원 이내 / 총 10개사"
+  }
+ },
+ {
+  "id": "board-utp-support-notice-783824019f9e",
+  "source": "울산테크노파크 지원사업공고",
+  "title": "Post-BI기업 지원사업 3차 모집 공고",
+  "org": "울산테크노파크 지원사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.utp.or.kr/board/board.php?bo_table=sub0203_02&wr_id=666&mnuno=M0000019&menu_group=1&sno=0103",
+  "applyStart": null,
+  "applyEnd": "2023-08-18",
+  "conditions": {
+   "forStartups": null,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": null,
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-knu-startup-notice-13457075615e",
+  "source": "경북대학교 창업지원단 공지사항",
+  "title": "[창업지원단] 「모두의 창업 프로젝트 2차」 현장 접수 행사(2차) 안내",
+  "org": "경북대학교 창업지원단 공지사항",
+  "category": "기관 게시판",
+  "url": "https://startup.knu.ac.kr/bbs/board.php?bo_table=noti2&wr_id=742",
+  "applyStart": null,
+  "applyEnd": null,
+  "conditions": {
+   "forStartups": null,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": "비현금",
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": null,
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-cbtp-other-notice-8dfd46c68392",
+  "source": "충북테크노파크 타기관공고",
+  "title": "오송역 자율주행 전기버스 충전을 위한 전기충전소 위탁운영 모집 공고",
+  "org": "충북테크노파크 타기관공고",
+  "category": "기관 게시판",
+  "url": "https://www.cbtp.or.kr/bbs/view.do?key=2608260003&pstSn=2609010001&pageIndex=1&pageSize=10",
+  "applyStart": null,
+  "applyEnd": null,
+  "conditions": {
+   "forStartups": false,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": null,
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-sjtp-business-notice-4d08d8380a6f",
+  "source": "세종테크노파크 사업공고",
+  "title": "[2026-003호] 2026년도 세종테크노파크 본관동 입주기업 상시모집 공고",
+  "org": "세종테크노파크 사업공고",
+  "category": "기관 게시판",
+  "url": "https://sjtp.or.kr/bbs/board.php?bo_table=business01&wr_id=1928",
+  "applyStart": null,
+  "applyEnd": "2026-12-31",
+  "conditions": {
+   "forStartups": null,
+   "regions": [
+    "세종"
+   ],
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": "비현금",
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "본관동입주기업현황(2026.09.01. 잔여호실확인) 101호(공용면적 242.24㎡, 약37평형), 104호(공용면적 63.46㎡, 약10평형), 404호(공용면적 63.54㎡, 약10평형)",
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-kaia-rnd-notice-95586119e60b",
+  "source": "국토교통과학기술진흥원(KAIA) 국토교통R&D 공고",
+  "title": "(공고-국-제11호) 2026년 공항 조류탐지 및 한국형 조류관리 핵심기술 개발 사업 시행 공고",
+  "org": "국토교통과학기술진흥원(KAIA) 국토교통R&D 공고",
+  "category": "기관 게시판",
+  "url": "https://www.kaia.re.kr/KAIA/contents/K30101000000.do?schM=view&id=20260223181004012952",
+  "applyStart": null,
+  "applyEnd": "2026-03-25",
+  "conditions": {
+   "forStartups": false,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": null,
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-utp-support-notice-5cd9105f6bf7",
+  "source": "울산테크노파크 지원사업공고",
+  "title": "울산 선도기업 지원사업 지원기업 모집 공고(2차)",
+  "org": "울산테크노파크 지원사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.utp.or.kr/board/board.php?bo_table=sub0203_02&wr_id=662&mnuno=M0000019&menu_group=1&sno=0103",
+  "applyStart": null,
+  "applyEnd": "2023-07-31",
+  "conditions": {
+   "forStartups": null,
+   "regions": [
+    "울산"
+   ],
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": null,
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-cbtp-business-notice-be71d7ee238f",
+  "source": "충북테크노파크 사업공고",
+  "title": "2026년 AI 개발플랫폼 활용 지원 사업 수혜기업 모집 공고",
+  "org": "충북테크노파크 사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.cbtp.or.kr/bbs/view.do?key=2608180019&pstSn=2602130001&pageIndex=1&pageSize=10",
+  "applyStart": null,
+  "applyEnd": "2026-12-31",
+  "conditions": {
+   "forStartups": null,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "2026년 AI 개발플랫폼 활용 지원 사업 수혜기업 모집 공고",
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-knu-startup-notice-8c21dab39898",
+  "source": "경북대학교 창업지원단 공지사항",
+  "title": "[창업지원단] 2026 앵커 대학 (예비)창업기업 사업화지원 참여기업 모집 안내",
+  "org": "경북대학교 창업지원단 공지사항",
+  "category": "기관 게시판",
+  "url": "https://startup.knu.ac.kr/bbs/board.php?bo_table=noti2&wr_id=741",
+  "applyStart": null,
+  "applyEnd": "2026-09-11",
+  "conditions": {
+   "forStartups": true,
+   "regions": [
+    "대구"
+   ],
+   "stages": [
+    "예비창업자"
+   ],
+   "ageBands": null,
+   "industries": [
+    "전체"
+   ],
+   "extraRequirements": [
+    "학내 교원 또는 학생 신분",
+    "2026년 3월 1일~12월 31일 기간 중 사업자 등록 완료 또는 완료 예정"
+   ]
+  },
+  "supportType": "보조금",
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "지원대상- 학내 교원 및 학생 (예비)창업기업 15개사 내외※ 단, 2026년 3월 1일 ~ 12월 31일 기간 중 사업자 등록이 완료되었거나, 완료 예정인 기업에 한하여 지원",
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-cbtp-other-notice-7f1ca96e7aae",
+  "source": "충북테크노파크 타기관공고",
+  "title": "[충북기업진흥원] 『2026년 충청북도 &충청권 내일이음 취업박람회』 참가기업 모집공고",
+  "org": "충북테크노파크 타기관공고",
+  "category": "기관 게시판",
+  "url": "https://www.cbtp.or.kr/bbs/view.do?key=2608260003&pstSn=2608310001&pageIndex=1&pageSize=10",
+  "applyStart": null,
+  "applyEnd": null,
+  "conditions": {
+   "forStartups": false,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": null,
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-sjtp-business-notice-0a976c1dd9be",
+  "source": "세종테크노파크 사업공고",
+  "title": "[2026-086호] 2026년 세종시 중소기업 정보보호 지원사업 수요기업 모집 공고(상시)",
+  "org": "세종테크노파크 사업공고",
+  "category": "기관 게시판",
+  "url": "https://sjtp.or.kr/bbs/board.php?bo_table=business01&wr_id=2000",
+  "applyStart": null,
+  "applyEnd": "2026-11-30",
+  "conditions": {
+   "forStartups": null,
+   "regions": [
+    "세종"
+   ],
+   "stages": null,
+   "ageBands": null,
+   "industries": [
+    "AI·SW"
+   ],
+   "extraRequirements": []
+  },
+  "supportType": "비현금",
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "2026년 세종시 중소기업 정보보호 지원사업 수요기업 모집 공고(상시)",
+   "industry": "사업분야 정보보호",
+   "amount": null
+  }
+ },
+ {
+  "id": "board-kaia-rnd-notice-9a136e299055",
+  "source": "국토교통과학기술진흥원(KAIA) 국토교통R&D 공고",
+  "title": "(재공고-국-제14호) 2026년 자율주행 글로벌 혁신클러스터 연구개발 사업 시행 재공고",
+  "org": "국토교통과학기술진흥원(KAIA) 국토교통R&D 공고",
+  "category": "기관 게시판",
+  "url": "https://www.kaia.re.kr/KAIA/contents/K30101000000.do?schM=view&id=20260220104056012951",
+  "applyStart": null,
+  "applyEnd": null,
+  "conditions": {
+   "forStartups": null,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": null,
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-utp-support-notice-f0df8c4a715f",
+  "source": "울산테크노파크 지원사업공고",
+  "title": "중소기업 밀집지역 Stand-up 맞춤 지원 사업 참여기업 2분기 모집공고",
+  "org": "울산테크노파크 지원사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.utp.or.kr/board/board.php?bo_table=sub0203_02&wr_id=648&mnuno=M0000019&menu_group=1&sno=0103",
+  "applyStart": null,
+  "applyEnd": "2023-07-14",
+  "conditions": {
+   "forStartups": null,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": null,
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-knu-startup-notice-b553d82a6077",
+  "source": "경북대학교 창업지원단 공지사항",
+  "title": "[경북대학교 창업지원단] 재도전성공패키지 특화프로그램 참여기업 모집(~8.14(금)까지)",
+  "org": "경북대학교 창업지원단 공지사항",
+  "category": "기관 게시판",
+  "url": "https://startup.knu.ac.kr/bbs/board.php?bo_table=noti2&wr_id=731",
+  "applyStart": null,
+  "applyEnd": null,
+  "conditions": {
+   "forStartups": true,
+   "regions": [
+    "경북"
+   ],
+   "stages": null,
+   "ageBands": null,
+   "industries": [
+    "전체"
+   ],
+   "extraRequirements": [
+    "재도전 창업기업"
+   ]
+  },
+  "supportType": "비현금",
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "창업기업의 성장과 사업 확장을 지원하고, 대기업·공공기관과의 협력 기회 및 재도전 성공 경험을 공유할 수 있는 재도전성공패키지 특화프로그램을 개최합니다.",
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-cbtp-business-notice-ea71a803ed90",
+  "source": "충북테크노파크 사업공고",
+  "title": "2026년 오픈랩 공유오피스 사용기업 모집 공고",
+  "org": "충북테크노파크 사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.cbtp.or.kr/bbs/view.do?key=2608180019&pstSn=2610131239&pageIndex=1&pageSize=10",
+  "applyStart": null,
+  "applyEnd": "2026-12-31",
+  "conditions": {
+   "forStartups": null,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": null,
+   "industry": "오픈랩 연계 기술 지원",
+   "amount": null
+  }
+ },
+ {
+  "id": "board-cbtp-other-notice-154980a7973c",
+  "source": "충북테크노파크 타기관공고",
+  "title": "[노사발전재단] 상생파트너십 종합지원사업 '26년 하반기 모집 기준 완화 안내",
+  "org": "충북테크노파크 타기관공고",
+  "category": "기관 게시판",
+  "url": "https://www.cbtp.or.kr/bbs/view.do?key=2608260003&pstSn=2608110001&pageIndex=1&pageSize=10",
+  "applyStart": null,
+  "applyEnd": null,
+  "conditions": {
+   "forStartups": false,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": "보조금",
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "'26년 잔여 모집 대상 특별 프로그램 운영 ○ 하반기 단기 프로그램 구성 및 진행을 한시적('26년 하반기)으로 지원",
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-sjtp-business-notice-a2e484422344",
+  "source": "세종테크노파크 사업공고",
+  "title": "[2026-088호] 2026년 AI기반 디지털헬스케어 서비스 실증사업 지역시민체험단 용역공고",
+  "org": "세종테크노파크 사업공고",
+  "category": "기관 게시판",
+  "url": "https://sjtp.or.kr/bbs/board.php?bo_table=business01&wr_id=2002",
+  "applyStart": null,
+  "applyEnd": "2026-11-20",
+  "conditions": {
+   "forStartups": false,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": null,
+   "industry": "사업분야 헬스케어",
+   "amount": null
+  }
+ },
+ {
+  "id": "board-utp-support-notice-ed27e17ea274",
+  "source": "울산테크노파크 지원사업공고",
+  "title": "2023년도 울산지역 지역주력산업육성사업 지원기업 모집 통합공고(1차)",
+  "org": "울산테크노파크 지원사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.utp.or.kr/board/board.php?bo_table=sub0203_02&wr_id=637&mnuno=M0000019&menu_group=1&sno=0103",
+  "applyStart": null,
+  "applyEnd": "2023-07-06",
+  "conditions": {
+   "forStartups": null,
+   "regions": [
+    "울산"
+   ],
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": null,
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-cbtp-business-notice-279fa9920e04",
+  "source": "충북테크노파크 사업공고",
+  "title": "「5차 충북 특구 (그린수소산업) 임시허가 지원사업」 책임보험료 지원 2026년 모집 공고",
+  "org": "충북테크노파크 사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.cbtp.or.kr/bbs/view.do?key=2608180019&pstSn=2611190004&pageIndex=1&pageSize=10",
+  "applyStart": null,
+  "applyEnd": null,
+  "conditions": {
+   "forStartups": null,
+   "regions": [
+    "충북"
+   ],
+   "stages": null,
+   "ageBands": null,
+   "industries": [
+    "에너지·환경"
+   ],
+   "extraRequirements": [
+    "규제자유특구 임시허가 확인서 보유"
+   ]
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "접수기한 : 2026. 11. 20.(금) 23:59까지 접수 완료",
+   "industry": "사업분야 수소",
+   "amount": null
+  }
+ },
+ {
+  "id": "board-sjtp-business-notice-91edbac066d0",
+  "source": "세종테크노파크 사업공고",
+  "title": "[2026-081호] 기술·인프라 연계형 세종시 중소기업 기술도약 지원사업 참여기업 모집 공고",
+  "org": "세종테크노파크 사업공고",
+  "category": "기관 게시판",
+  "url": "https://sjtp.or.kr/bbs/board.php?bo_table=business01&wr_id=1997",
+  "applyStart": null,
+  "applyEnd": null,
+  "conditions": {
+   "forStartups": null,
+   "regions": [
+    "세종"
+   ],
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": null,
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-knu-startup-notice-6d898f05909a",
+  "source": "경북대학교 창업지원단 공지사항",
+  "title": "창업보육센터(KNU 캠퍼스 창업 그라운드) 신규 창업기업 모집 공고",
+  "org": "경북대학교 창업지원단 공지사항",
+  "category": "기관 게시판",
+  "url": "https://startup.knu.ac.kr/bbs/board.php?bo_table=noti2&wr_id=728",
+  "applyStart": null,
+  "applyEnd": "2026-08-21",
+  "conditions": {
+   "forStartups": true,
+   "regions": [
+    "대구"
+   ],
+   "stages": [
+    "예비창업자",
+    "1년미만",
+    "2년미만",
+    "3년미만",
+    "5년미만",
+    "7년미만"
+   ],
+   "ageBands": null,
+   "industries": [
+    "전체"
+   ],
+   "extraRequirements": [
+    "학내 교원 또는 학생 창업기업(학내 구성원) 해당"
+   ]
+  },
+  "supportType": "비현금",
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "입주대상- 학내 교원 (예비)창업기업 * 예비창업자이거나 입주신청일 현재 중소기업을 창업하여 사업을 개시한 날로부터 7년이 경과되지 아니한 기업",
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-cbtp-other-notice-3dae0a42192b",
+  "source": "충북테크노파크 타기관공고",
+  "title": "[한국과학기술연구원] 「글로벌 론치패드(Global Launchpad)」참여기업 모집 공고 홍보",
+  "org": "충북테크노파크 타기관공고",
+  "category": "기관 게시판",
+  "url": "https://www.cbtp.or.kr/bbs/view.do?key=2608260003&pstSn=2606120001&pageIndex=1&pageSize=10",
+  "applyStart": null,
+  "applyEnd": "2026-06-19",
+  "conditions": {
+   "forStartups": true,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": [
+    "기타"
+   ],
+   "extraRequirements": [
+    "이머징테크 기업"
+   ]
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "모집대상(택 1) -(1유형)글로벌 진출형(Go-To-Global) : 글로벌 시장 진출 단계 기업 대상 해외 실증(PoC) 지원 -(2유형)글로벌 준비형(Born-To-Global) : 글로벌 시장 타겟 BM 고도화, 검증",
+   "industry": "이머징테크 기업의 글로벌 준비부터 해외 실증(PoC)까지 지원하는 「글로벌 론치패드(Global Launchpad)」 프로그램",
+   "amount": null
+  }
+ },
+ {
+  "id": "board-mss-biz-notice-7bcf5533e0ad",
+  "source": "중소벤처기업부 사업공고",
+  "title": "2026년도 중소기업 정책자금 융자계획 변경공고",
+  "org": "중소벤처기업부 사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.mss.go.kr/site/smba/ex/bbs/View.do?cbIdx=310&bcIdx=1072735",
+  "applyStart": null,
+  "applyEnd": null,
+  "conditions": {
+   "forStartups": null,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": "융자",
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": null,
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-mss-biz-notice-9a22f70d5c1e",
+  "source": "중소벤처기업부 사업공고",
+  "title": "2026년 중소벤처기업부 소상공인 정책자금 융자사업 공고(변경)",
+  "org": "중소벤처기업부 사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.mss.go.kr/site/smba/ex/bbs/View.do?cbIdx=310&bcIdx=1072683",
+  "applyStart": null,
+  "applyEnd": null,
+  "conditions": {
+   "forStartups": true,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": [
+    "홈플러스 피해 소상공인"
+   ]
+  },
+  "supportType": "융자",
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "홈플러스 피해 소상공인 대상 「일시적 경영애로자금」 우대 확대(고정금리 2.5%)",
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-mss-biz-notice-4db156a81915",
+  "source": "중소벤처기업부 사업공고",
+  "title": "2027년 스마트공장 구축지원사업 모집공고",
+  "org": "중소벤처기업부 사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.mss.go.kr/site/smba/ex/bbs/View.do?cbIdx=310&bcIdx=1072666",
+  "applyStart": null,
+  "applyEnd": null,
+  "conditions": {
+   "forStartups": null,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": null,
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-nipa-business-notice-f684a1d2b3ca",
+  "source": "정보통신산업진흥원(NIPA) 사업공고",
+  "title": "「첨단 GPU 활용 지원 사업」베타서비스 참여자 모집 공고",
+  "org": "정보통신산업진흥원(NIPA) 사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.nipa.kr/home/2-2/17006",
+  "applyStart": null,
+  "applyEnd": null,
+  "conditions": {
+   "forStartups": null,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": null,
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-tipa-notice-44dbc19b5329",
+  "source": "중소기업기술정보진흥원(TIPA) 공지사항",
+  "title": "2026년도 중소기업기술정보진흥원 협력사 상생발전 유공자 포상 후보자 모집 공고",
+  "org": "중소기업기술정보진흥원(TIPA) 공지사항",
+  "category": "기관 게시판",
+  "url": "https://www.tipa.or.kr/s040101/view/id/17916",
+  "applyStart": null,
+  "applyEnd": null,
+  "conditions": {
+   "forStartups": false,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "중소협력(거래) 기업의 장기재직 유도를 위해 중소기업기술정보진흥원에서 추진하고 있는 ｢2026년도 협력사 상생발전 유공자 포상｣ 지원계획을 다음과 같이 공고하오니, 협력(거래)사들의 많은 참여를 바랍니다.",
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-mss-biz-notice-d7318c53cfec",
+  "source": "중소벤처기업부 사업공고",
+  "title": "2027년 서울 창신 의류제조 공동인프라 운영기관 모집공고",
+  "org": "중소벤처기업부 사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.mss.go.kr/site/smba/ex/bbs/View.do?cbIdx=310&bcIdx=1072438",
+  "applyStart": null,
+  "applyEnd": null,
+  "conditions": {
+   "forStartups": false,
+   "regions": [
+    "서울"
+   ],
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "2027년 서울 창신 의류제조 공동인프라 운영기관을 붙임과 같이 공고합니다.",
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-snu-startup-notice-80b928aaa4be",
+  "source": "서울대학교 창업지원단 공지사항",
+  "title": "[서울대학교 시흥캠퍼스] 창업 특강 수강자 모집(12/17(목) 13시)",
+  "org": "서울대학교 창업지원단 공지사항",
+  "category": "기관 게시판",
+  "url": "https://startup.snu.ac.kr/bbs/board.php?bo_table=sub5_1&wr_id=98",
+  "applyStart": null,
+  "applyEnd": null,
+  "conditions": {
+   "forStartups": null,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": "비현금",
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "창업을 준비하는 예비창업자부터 현재 기업을 운영하고 계신 대표님, 대학생 및 일반 시민까지 누구나 참여하실 수 있습니다.",
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-nipa-business-notice-53de301cc153",
+  "source": "정보통신산업진흥원(NIPA) 사업공고",
+  "title": "2027년 월드프렌즈코리아 NIPA자문단 종합관리센터 운영기관 모집공고",
+  "org": "정보통신산업진흥원(NIPA) 사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.nipa.kr/home/2-2/16982",
+  "applyStart": null,
+  "applyEnd": "2026-11-30",
+  "conditions": {
+   "forStartups": false,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "신청자격 ○ 해외파견사업 운영이 가능한 비영리기관, 협·단체 등 * 기업(법인 限)의 경우 컨소시엄 구성시 참여기관으로 참여 가능",
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-jbtp-business-notice-fbb47bbde9dc",
+  "source": "전북테크노파크 사업공고",
+  "title": "전북형 스마트 제조AI 시범공장 조성사업 공고",
+  "org": "전북테크노파크 사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.jbtp.or.kr/board/view.jbtp?menuCd=DOM_000000102001000000&boardId=BBS_0000006&dataSid=21231",
+  "applyStart": null,
+  "applyEnd": "2026-12-11",
+  "conditions": {
+   "forStartups": null,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": null,
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-tipa-notice-8e7d946bb864",
+  "source": "중소기업기술정보진흥원(TIPA) 공지사항",
+  "title": "2026년 K-뷰티 스마트제조 얼라이언스 운영기관 모집 안내",
+  "org": "중소기업기술정보진흥원(TIPA) 공지사항",
+  "category": "기관 게시판",
+  "url": "https://www.tipa.or.kr/s040101/view/id/17835",
+  "applyStart": null,
+  "applyEnd": null,
+  "conditions": {
+   "forStartups": false,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "2026년 K-뷰티 스마트제조 얼라이언스의 운영기관을 모집하오니, 사업참여를 희망하는 기관은 안내에 따라 신청하여 주시기 바랍니다.",
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-snu-startup-notice-c0200bc6b5d1",
+  "source": "서울대학교 창업지원단 공지사항",
+  "title": "[서울대학교 기술지주] 「밸류업데이(Value-UP Day)」 (12/3(목) 15시 선착순 모집)",
+  "org": "서울대학교 창업지원단 공지사항",
+  "category": "기관 게시판",
+  "url": "https://startup.snu.ac.kr/bbs/board.php?bo_table=sub5_1&wr_id=96",
+  "applyStart": null,
+  "applyEnd": null,
+  "conditions": {
+   "forStartups": false,
+   "regions": [
+    "서울"
+   ],
+   "stages": [
+    "예비창업자"
+   ],
+   "ageBands": null,
+   "industries": [
+    "AI·SW"
+   ],
+   "extraRequirements": [
+    "서울대학교 구성원"
+   ]
+  },
+  "supportType": "비현금",
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "대상: 창업을 생각 중이거나 창업을 진행하고 있는 서울대학교 구성원 약 30명",
+   "industry": "딥테크 창업기업의 투자유치, 설득력 있는 IR과 투자계약에 대한 이해에서 시작합니다.",
+   "amount": null
+  }
+ },
+ {
+  "id": "board-nipa-business-notice-9e8aaadf0742",
+  "source": "정보통신산업진흥원(NIPA) 사업공고",
+  "title": "2026년「첨단 GPU 활용 지원 사업」 베타서비스 참여자 모집 공모 안내 (산학연 지원)",
+  "org": "정보통신산업진흥원(NIPA) 사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.nipa.kr/home/2-2/16976",
+  "applyStart": null,
+  "applyEnd": "2026-10-28",
+  "conditions": {
+   "forStartups": false,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": null,
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-jbtp-business-notice-65ee62b68948",
+  "source": "전북테크노파크 사업공고",
+  "title": "2026년 전북지역기술혁신허브 맞춤형 기술지원 참여기업 모집 6차 공고(연장, 수정)",
+  "org": "전북테크노파크 사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.jbtp.or.kr/board/view.jbtp?menuCd=DOM_000000102001000000&boardId=BBS_0000006&dataSid=21208",
+  "applyStart": null,
+  "applyEnd": "2026-12-16",
+  "conditions": {
+   "forStartups": null,
+   "regions": [
+    "전북"
+   ],
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": null,
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-mss-biz-notice-c8916726b052",
+  "source": "중소벤처기업부 사업공고",
+  "title": "2026년 1인 창조기업 지원센터‧중장년 기술창업센터 신규 주관기관 모집 수정 공고",
+  "org": "중소벤처기업부 사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.mss.go.kr/site/smba/ex/bbs/View.do?cbIdx=310&bcIdx=1072312",
+  "applyStart": null,
+  "applyEnd": null,
+  "conditions": {
+   "forStartups": false,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": [
+    "다른 목적시설과 분리·독립된 센터 전용공간 연면적 500㎡ 이상 보유"
+   ]
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "1인 창조기업 지원센터·중장년 기술창업센터 신청요건 중 시설 기준을 기존 전용면적 500㎡이상에서 연면적 500㎡이상으로 수정",
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-tipa-notice-3461b79e9a12",
+  "source": "중소기업기술정보진흥원(TIPA) 공지사항",
+  "title": "2026년 K-푸드 스마트제조 얼라이언스 운영기관 모집 안내",
+  "org": "중소기업기술정보진흥원(TIPA) 공지사항",
+  "category": "기관 게시판",
+  "url": "https://www.tipa.or.kr/s040101/view/id/17834",
+  "applyStart": null,
+  "applyEnd": null,
+  "conditions": {
+   "forStartups": false,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "2026년 K-푸드 스마트제조 얼라이언스의 운영기관을 모집하오니, 사업참여를 희망하는 기관은 안내에 따라 신청하여 주시기 바랍니다.",
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-jbtp-business-notice-0bca022c0860",
+  "source": "전북테크노파크 사업공고",
+  "title": "「디자인 공모전 출품 지원사업」과제 모집 (연장) 공고 _ ( ~12/3(목)까지)",
+  "org": "전북테크노파크 사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.jbtp.or.kr/board/view.jbtp?menuCd=DOM_000000102001000000&boardId=BBS_0000006&dataSid=21198",
+  "applyStart": null,
+  "applyEnd": "2026-12-03",
+  "conditions": {
+   "forStartups": null,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": null,
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-snu-startup-notice-196db1360ce7",
+  "source": "서울대학교 창업지원단 공지사항",
+  "title": "[서울대학교 유전공학연구소] 서울대학교 유전공학특화 창업보육센터 입주기업 모집 (상시모집)",
+  "org": "서울대학교 창업지원단 공지사항",
+  "category": "기관 게시판",
+  "url": "https://startup.snu.ac.kr/bbs/board.php?bo_table=sub5_1&wr_id=61",
+  "applyStart": null,
+  "applyEnd": null,
+  "conditions": {
+   "forStartups": true,
+   "regions": [
+    "전국"
+   ],
+   "stages": [
+    "1년미만",
+    "2년미만",
+    "3년미만",
+    "5년미만",
+    "7년미만"
+   ],
+   "ageBands": null,
+   "industries": [
+    "바이오·헬스케어"
+   ],
+   "extraRequirements": []
+  },
+  "supportType": "비현금",
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "입주일 기준 창업 7년 미만 바이오기업",
+   "industry": "입주일 기준 창업 7년 미만 바이오기업",
+   "amount": null
+  }
+ },
+ {
+  "id": "board-nipa-business-notice-8f4692e4bbe5",
+  "source": "정보통신산업진흥원(NIPA) 사업공고",
+  "title": "2026년 한-두바이 AI 사이버보안 포럼 운영 용역 모집- 잠정 중단 안내",
+  "org": "정보통신산업진흥원(NIPA) 사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.nipa.kr/home/2-2/16969",
+  "applyStart": null,
+  "applyEnd": "2026-11-04",
+  "conditions": {
+   "forStartups": false,
+   "regions": [
+    "전국"
+   ],
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "자격 : UAE 내 주소를 둔 마케팅 및 행사 운영 관련 라이센스 소지 업체, UAE IT지원센터와 의사소통이 가능한 한국인 담당자 근무 업체 (UAE 법을 위반하여 정상적으로 운영이 불가한 업체는 입찰 및 계약 불가)",
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-tipa-notice-d7a47bf96135",
+  "source": "중소기업기술정보진흥원(TIPA) 공지사항",
+  "title": "중소기업 R&D 자금 전담은행 선정 공고",
+  "org": "중소기업기술정보진흥원(TIPA) 공지사항",
+  "category": "기관 게시판",
+  "url": "https://www.tipa.or.kr/s040101/view/id/17750",
+  "applyStart": null,
+  "applyEnd": null,
+  "conditions": {
+   "forStartups": false,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "금융기관의 많은 참여를 바랍니다",
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-mss-biz-notice-a84ca2e2cc20",
+  "source": "중소벤처기업부 사업공고",
+  "title": "2026년 1인 창조기업 지원센터‧중장년 기술창업센터 신규 주관기관 모집 공고",
+  "org": "중소벤처기업부 사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.mss.go.kr/site/smba/ex/bbs/View.do?cbIdx=310&bcIdx=1072252",
+  "applyStart": null,
+  "applyEnd": null,
+  "conditions": {
+   "forStartups": false,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "2026년도 1인 창조기업 지원센터‧중장년 기술창업센터 신규 주관기관 모집 공고",
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-jbtp-business-notice-1b255beeec8e",
+  "source": "전북테크노파크 사업공고",
+  "title": "「2026년 ICT 중소기업 정보보호 지원사업」 전북지역 기업 모집 공고",
+  "org": "전북테크노파크 사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.jbtp.or.kr/board/view.jbtp?menuCd=DOM_000000102001000000&boardId=BBS_0000006&dataSid=21197",
+  "applyStart": null,
+  "applyEnd": "2026-11-30",
+  "conditions": {
+   "forStartups": null,
+   "regions": [
+    "전북"
+   ],
+   "stages": null,
+   "ageBands": null,
+   "industries": [
+    "전체"
+   ],
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "「2026년 ICT 중소기업 정보보호 지원사업」 전북지역 기업 모집 공고",
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-snu-startup-notice-014879461e5e",
+  "source": "서울대학교 창업지원단 공지사항",
+  "title": "[서울대학교 산학협력단] 창업보육센터(낙성대) 창업 멘토단 모집 안내",
+  "org": "서울대학교 창업지원단 공지사항",
+  "category": "기관 게시판",
+  "url": "https://startup.snu.ac.kr/bbs/board.php?bo_table=sub5_1&wr_id=52",
+  "applyStart": null,
+  "applyEnd": null,
+  "conditions": {
+   "forStartups": false,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": [
+    "본교 명예교수이며 추대일자가 2017년 이후인 교원",
+    "기술사업화·기업경영 등 분야 전문성 보유"
+   ]
+  },
+  "supportType": "비현금",
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "대상: 본교 명예교수 중 기술사업화, 기업경영 등 분야에서 전문성을 보유하고 추대일자가 2017년 이후인 교원",
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-nipa-business-notice-de7e2f2eeb7e",
+  "source": "정보통신산업진흥원(NIPA) 사업공고",
+  "title": "하노이 IT지원센터‘26년 하반기 추가 입주기업 모집 공고",
+  "org": "정보통신산업진흥원(NIPA) 사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.nipa.kr/home/2-2/16967",
+  "applyStart": null,
+  "applyEnd": "2026-10-22",
+  "conditions": {
+   "forStartups": false,
+   "regions": [
+    "전국"
+   ],
+   "stages": null,
+   "ageBands": null,
+   "industries": [
+    "AI·SW"
+   ],
+   "extraRequirements": []
+  },
+  "supportType": "비현금",
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "대상: 베트남 진출(예정) 국내 ICT 창업·벤처·중소·중견기업",
+   "industry": "국내 중소·중견 ICT기업의 베트남 등 동남아 시장 진출 및 비즈니스 지원",
+   "amount": null
+  }
+ },
+ {
+  "id": "board-mss-biz-notice-42ab0b843caf",
+  "source": "중소벤처기업부 사업공고",
+  "title": "2027년도 초기창업·창업도약 패키지 사업신규 주관기관 모집 수정 공고",
+  "org": "중소벤처기업부 사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.mss.go.kr/site/smba/ex/bbs/View.do?cbIdx=310&bcIdx=1072214",
+  "applyStart": null,
+  "applyEnd": "2026-11-23",
+  "conditions": {
+   "forStartups": false,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "□ 신청 기간 : '26.10.30.(금)~'26.11.23.(월) 16:00까지",
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-jbtp-business-notice-7ae8b7ec95b7",
+  "source": "전북테크노파크 사업공고",
+  "title": "인공지능 분야 기술지도  희망기업 모집 상시공고",
+  "org": "전북테크노파크 사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.jbtp.or.kr/board/view.jbtp?menuCd=DOM_000000102001000000&boardId=BBS_0000006&dataSid=20927",
+  "applyStart": null,
+  "applyEnd": "2026-12-31",
+  "conditions": {
+   "forStartups": true,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": [
+    "AI·SW"
+   ],
+   "extraRequirements": []
+  },
+  "supportType": "비현금",
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "인공지능 분야 기술지도 희망기업 모집 상시공고",
+   "industry": "인공지능 분야 기술지도",
+   "amount": null
+  }
+ },
+ {
+  "id": "board-tipa-notice-dcc0a350a0a1",
+  "source": "중소기업기술정보진흥원(TIPA) 공지사항",
+  "title": "2026년 중소기업 스마트서비스 지원사업 지정회계기관 Pool 모집 안내",
+  "org": "중소기업기술정보진흥원(TIPA) 공지사항",
+  "category": "기관 게시판",
+  "url": "https://www.tipa.or.kr/s040101/view/id/17748",
+  "applyStart": null,
+  "applyEnd": null,
+  "conditions": {
+   "forStartups": false,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "사업비 관리 및 정산을 위한 지정회계기관 Pool을 모집하오니, 사업참여를 희망하는 기관은 안내에 따라 신청하여 주시기 바랍니다.",
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-snu-startup-notice-806642d41099",
+  "source": "서울대학교 창업지원단 공지사항",
+  "title": "[서울대학교 산학협력단] 창업보육센터 943동 입주기업 모집공고(상시모집)",
+  "org": "서울대학교 창업지원단 공지사항",
+  "category": "기관 게시판",
+  "url": "https://startup.snu.ac.kr/bbs/board.php?bo_table=sub5_1&wr_id=37",
+  "applyStart": null,
+  "applyEnd": null,
+  "conditions": {
+   "forStartups": true,
+   "regions": [
+    "서울"
+   ],
+   "stages": null,
+   "ageBands": null,
+   "industries": [
+    "전체"
+   ],
+   "extraRequirements": []
+  },
+  "supportType": "비현금",
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "산학협력단 창업보육센터에서는 우수 창업기업을 발굴하여 육성하고자 입주기업 모집을 아래와 같이 공고하오니",
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-nipa-business-notice-41ff5e12e411",
+  "source": "정보통신산업진흥원(NIPA) 사업공고",
+  "title": "2026년도 고용노동부(안전보건공단) 연계 스마트 안전장비지원 품목 등록 시행계획 공고 2차",
+  "org": "정보통신산업진흥원(NIPA) 사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.nipa.kr/home/2-2/16952",
+  "applyStart": null,
+  "applyEnd": "2026-10-30",
+  "conditions": {
+   "forStartups": null,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "과기정통부 지원 수행기업의 디지털 기반 안전 장비 및 서비스 판로지원을 위해 「스마트 안전장비지원 품목 등록(Fast-Track) 시행계획」을 다음과 같이 공고하오니 많은 참여 바랍니다.",
+   "industry": "디지털 기반 안전 장비 및 서비스",
+   "amount": null
+  }
+ },
+ {
+  "id": "board-skku-startup-notice-80c4e6268656",
+  "source": "성균관대학교 창업지원단 공지사항",
+  "title": "글로벌창업대학원 2026 후기 모집(上海交通大学协议)",
+  "org": "성균관대학교 창업지원단 공지사항",
+  "category": "기관 게시판",
+  "url": "https://startup.skku.edu/%ea%b8%80%eb%a1%9c%eb%b2%8c%ec%b0%bd%ec%97%85%eb%8c%80%ed%95%99%ec%9b%90-2026-%ed%9b%84%ea%b8%b0-%eb%aa%a8%ec%a7%91/",
+  "applyStart": null,
+  "applyEnd": "2026-06-26",
+  "conditions": {
+   "forStartups": false,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": [
+    "上海交通大学 추천자 (협약 석사과정 지원 자격)"
+   ]
+  },
+  "supportType": "비현금",
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "이 전형은 上海交通大学 협약 석사과정으로, 上海交通大学의 추천자가 아닌 경우 지원이 불가합니다.",
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-mss-biz-notice-9e7218fb04ba",
+  "source": "중소벤처기업부 사업공고",
+  "title": "2027년도 초기창업·창업도약 패키지 사업 신규 주관기관 모집 공고",
+  "org": "중소벤처기업부 사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.mss.go.kr/site/smba/ex/bbs/View.do?cbIdx=310&bcIdx=1072172",
+  "applyStart": null,
+  "applyEnd": null,
+  "conditions": {
+   "forStartups": false,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "2027년도 초기창업·창업도약 패키지 사업 신규 주관기관 모집 공고",
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-jbtp-business-notice-e71845a66079",
+  "source": "전북테크노파크 사업공고",
+  "title": "2026년도 오픈랩 활용 기술지원 프로그램 모집공고(변경)",
+  "org": "전북테크노파크 사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.jbtp.or.kr/board/view.jbtp?menuCd=DOM_000000102001000000&boardId=BBS_0000006&dataSid=20733",
+  "applyStart": null,
+  "applyEnd": "2026-12-31",
+  "conditions": {
+   "forStartups": null,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": null,
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-tipa-notice-858748489c74",
+  "source": "중소기업기술정보진흥원(TIPA) 공지사항",
+  "title": "2026년 중소기업 스마트서비스 지원사업 감리기관 Pool 모집 안내",
+  "org": "중소기업기술정보진흥원(TIPA) 공지사항",
+  "category": "기관 게시판",
+  "url": "https://www.tipa.or.kr/s040101/view/id/17747",
+  "applyStart": null,
+  "applyEnd": null,
+  "conditions": {
+   "forStartups": false,
+   "regions": null,
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": null,
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "2026년 중소기업 스마트서비스 지원사업의 감리기관 Pool을 모집하오니, 사업참여를 희망하는 기관은 안내에 따라 신청하여 주시기 바랍니다.",
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-snu-startup-notice-bf59ff4c9063",
+  "source": "서울대학교 창업지원단 공지사항",
+  "title": "[서울대학교 기술지주] 2026 서울대기술지주 밸류업데이 (AX) 모집(11/26(목) 14시)",
+  "org": "서울대학교 창업지원단 공지사항",
+  "category": "기관 게시판",
+  "url": "https://startup.snu.ac.kr/bbs/board.php?bo_table=sub5_1&wr_id=94",
+  "applyStart": null,
+  "applyEnd": null,
+  "conditions": {
+   "forStartups": true,
+   "regions": [
+    "서울"
+   ],
+   "stages": [
+    "예비창업자"
+   ],
+   "ageBands": null,
+   "industries": [
+    "AI·SW"
+   ],
+   "extraRequirements": [
+    "서울대학교 학생·교원 등 또는 기술창업에 관심 있는 (예비)창업자",
+    "ChatGPT Plus 이상 사전 구독"
+   ]
+  },
+  "supportType": "비현금",
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "대상: 기술창업에 관심 있는 (예비)창업자 및 서울대학교 학생·교원 등",
+   "industry": "생성형 AI를 활용해 아이디어를 실제 MVP로 구현하고, 시장 가능성(PMF)을 검증해보는 실습형 워크숍",
+   "amount": null
+  }
+ },
+ {
+  "id": "board-nipa-business-notice-c52be9dfcf09",
+  "source": "정보통신산업진흥원(NIPA) 사업공고",
+  "title": "2026년도 한-베트남 AI 디지털 포럼 전시 및 비즈니스 매칭 부스 참가기업 모집",
+  "org": "정보통신산업진흥원(NIPA) 사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.nipa.kr/home/2-2/16953",
+  "applyStart": null,
+  "applyEnd": "2026-10-10",
+  "conditions": {
+   "forStartups": false,
+   "regions": [
+    "전국"
+   ],
+   "stages": null,
+   "ageBands": null,
+   "industries": [
+    "AI·SW"
+   ],
+   "extraRequirements": [
+    "베트남 진출 활동(예정) 한국 AI·IT 기업"
+   ]
+  },
+  "supportType": "비현금",
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "모집대상 : 베트남 진출 활동(예정) 한국 AI·IT 기업 ※ AI관련 자체 핵심기술 보유 또는 실제 산업 적용· 상용화 사례 보유기업 우대",
+   "industry": "모집분야 : 전시·비즈니스 매칭 부스 참가",
+   "amount": null
+  }
+ },
+ {
+  "id": "board-jbtp-business-notice-322565f0c034",
+  "source": "전북테크노파크 사업공고",
+  "title": "(수정) 전북 산업체 애로기술 해결을 위한 기술자문 참여기업 모집 공고",
+  "org": "전북테크노파크 사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.jbtp.or.kr/board/view.jbtp?menuCd=DOM_000000102001000000&boardId=BBS_0000006&dataSid=20697",
+  "applyStart": null,
+  "applyEnd": "2026-11-30",
+  "conditions": {
+   "forStartups": false,
+   "regions": [
+    "전북"
+   ],
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": []
+  },
+  "supportType": "비현금",
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "전북 산업체 애로기술 해결을 위한 기술자문 참여기업 모집",
+   "industry": null,
+   "amount": null
+  }
+ },
+ {
+  "id": "board-nipa-business-notice-e25bfdd6a2cf",
+  "source": "정보통신산업진흥원(NIPA) 사업공고",
+  "title": "2026 인도 BTS(Bengaluru Tech Summit) 전시회 참가 기업 모집",
+  "org": "정보통신산업진흥원(NIPA) 사업공고",
+  "category": "기관 게시판",
+  "url": "https://www.nipa.kr/home/2-2/16931",
+  "applyStart": null,
+  "applyEnd": "2026-09-30",
+  "conditions": {
+   "forStartups": true,
+   "regions": [
+    "전국"
+   ],
+   "stages": null,
+   "ageBands": null,
+   "industries": [
+    "AI·SW"
+   ],
+   "extraRequirements": []
+  },
+  "supportType": "비현금",
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "모집분야 : 과학기술 및 ICT 중소 기업",
+   "industry": "행사 주제) ‘AI & BEYOND’",
+   "amount": null
+  }
+ },
+ {
+  "id": "board-snu-startup-notice-140432423a73",
+  "source": "서울대학교 창업지원단 공지사항",
+  "title": "[서울대학교 창업지원단] SNU E&I X SNAAC The Beginning IDEATHON 모집(~11/26(목)까지)",
+  "org": "서울대학교 창업지원단 공지사항",
+  "category": "기관 게시판",
+  "url": "https://startup.snu.ac.kr/bbs/board.php?bo_table=sub5_1&wr_id=93",
+  "applyStart": null,
+  "applyEnd": "2026-11-26",
+  "conditions": {
+   "forStartups": null,
+   "regions": [
+    "서울"
+   ],
+   "stages": null,
+   "ageBands": null,
+   "industries": null,
+   "extraRequirements": [
+    "서울대 재학생 또는 휴학생(학부·대학원생 무관)"
+   ]
+  },
+  "supportType": "상금",
+  "maxAmountKrw": null,
+  "extractionVersion": 4,
+  "evidence": {
+   "target": "대상 : 서울대 재학생 및 휴학생(학부·대학원생 무관)",
+   "industry": null,
+   "amount": null
+  }
+ }
+]

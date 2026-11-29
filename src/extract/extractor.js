@@ -1,6 +1,7 @@
 // 공고 원문(자유 서술) → 판정에 쓸 조건 JSON + 근거 문장.
 import { extractStructured } from './llmClient.js';
 import { EXTRACTION_SCHEMA, sanitizeExtraction } from './schema.js';
+import { verifyExtraction } from './verify.js';
 
 const MAX_TEXT_LENGTH = 4000;
 
@@ -20,5 +21,5 @@ export async function extractConditions(text, today) {
     toolName: 'record_notice',
     inputSchema: EXTRACTION_SCHEMA,
   });
-  return sanitizeExtraction(raw);
+  return verifyExtraction(sanitizeExtraction(raw), text);
 }

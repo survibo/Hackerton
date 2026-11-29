@@ -27,6 +27,7 @@ export function applyExtraction(notice, extracted) {
       stages: stricter(conditions.stages, extracted.stages),
       ageBands: stricter(conditions.ageBands, extracted.ageBands),
       industries: extracted.industries,
+      extraRequirements: extracted.extraRequirements,
     },
     supportType: extracted.supportType,
     maxAmountKrw: extracted.maxAmountKrw,

@@ -1,10 +1,12 @@
-// 놓친 금액 리포트: 판정 결과를 "놓친 지원금 / 놓친 기회 / 신청 가능 / 확인 필요"로 나누고 금액을 집계한다.
+// 놓친 금액 리포트: 판정 결과를 "놓친 지원금(확정) / 조건부로 놓친 지원금 / 놓친 기회 / 신청 가능 / 확인 필요"로 나누고 금액을 집계한다.
 import { judge, VERDICT } from './eligibility.js';
 import { SUPPORT_TYPE } from '../extract/schema.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+const DAYS_PER_YEAR = 365;
 export const WINDOW_DAYS = 30;
 export const WINDOW_OPTIONS = [30, 90, 365];
+export const FREE_DETAIL_COUNT = 3; // 무료 플랜에서 판정 근거를 보여주는 공고 수 (목록마다)
 
 // 돈이 오가는 지원 유형. 이 중 보조금만 "놓친 지원금" 합계에 넣는다.
 const CASH_TYPES = [SUPPORT_TYPE.GRANT, SUPPORT_TYPE.INVESTMENT, SUPPORT_TYPE.LOAN, SUPPORT_TYPE.PRIZE];
@@ -14,6 +16,44 @@ const toDay = (isoDate) => Date.parse(`${isoDate}T00:00:00Z`);
 
 export function daysBetween(fromIso, toIso) {
   return Math.round((toDay(toIso) - toDay(fromIso)) / DAY_MS);
+}
+
+/**
+ * 같은 사업의 차수·기간연장 공고를 하나로 묶기 위한 키.
+ * 예: "특허 바우처 지원사업 (상반기 / 5차)"와 "(하반기 1차)"는 같은 키가 된다.
+ */
+export function programKey(title) {
+  return String(title ?? '')
+    .split(/[｜|]/)[0]
+    .replace(/\([^)]*\)|\[[^\]]*\]|【[^】]*】/g, ' ') // 괄호 안의 차수, 기간, 주관사 표기
+    .replace(/제?\s*\d+\s*(차|회|기|분기)/g, ' ')
+    .replace(/(상반기|하반기|기간\s*연장|추가|재공고|수정|변경)/g, ' ')
+    .replace(/(모집\s*공고|모집|공고|안내|참여\s*기업|참가\s*기업|참여자)/g, ' ')
+    .replace(/20\d{2}\s*년?도?/g, ' ')
+    .replace(/[^0-9a-zA-Z가-힣]/g, '')
+    .toLowerCase();
+}
+
+/** 같은 사업의 공고가 여러 건이면 하나만 남긴다. 금액이 큰 것, 그다음 마감이 늦은 것을 대표로 삼는다. */
+function collapseRounds(items) {
+  const byProgram = new Map();
+  for (const item of items) {
+    const key = programKey(item.notice.title) || item.notice.id;
+    const group = byProgram.get(key) ?? [];
+    group.push(item);
+    byProgram.set(key, group);
+  }
+  return [...byProgram.values()].map((group) => {
+    const [representative] = group.sort((a, b) =>
+      (b.notice.maxAmountKrw ?? 0) - (a.notice.maxAmountKrw ?? 0) || b.daysLeft - a.daysLeft);
+    return { ...representative, rounds: group.length };
+  });
+}
+
+/** 마감된 공고는 마감 당시의 업력으로 판정한다. 지금 3년 차라도 10개월 전에는 2년 차였다. */
+function profileAtDeadline(profile, daysLeft) {
+  if (daysLeft >= 0) return profile;
+  return { ...profile, yearsInBusiness: profile.yearsInBusiness + daysLeft / DAYS_PER_YEAR };
 }
 
 function totalsOf(items) {
@@ -42,20 +82,87 @@ function summarize(items) {
 const byGrantThenAmount = (a, b) =>
   (b.notice.supportType === SUPPORT_TYPE.GRANT) - (a.notice.supportType === SUPPORT_TYPE.GRANT)
   || (b.notice.maxAmountKrw ?? 0) - (a.notice.maxAmountKrw ?? 0);
+// 아직 접수 중인 것을 먼저(마감 임박순), 그다음 마감된 것을 금액이 큰 순서로.
+const byOpenThenAmount = (a, b) =>
+  (b.daysLeft >= 0) - (a.daysLeft >= 0)
+  || (a.daysLeft >= 0 ? a.daysLeft - b.daysLeft : (b.notice.maxAmountKrw ?? 0) - (a.notice.maxAmountKrw ?? 0));
+// 접수 중인 공고: 돈이 오가는 지원을 먼저, 그 안에서는 마감이 가까운 순서로.
+const byCashThenDeadline = (a, b) => isCashSupport(b.notice) - isCashSupport(a.notice) || a.daysLeft - b.daysLeft;
 const byDeadlineAsc = (a, b) => a.daysLeft - b.daysLeft;
 const byDeadlineDesc = (a, b) => b.daysLeft - a.daysLeft;
 
+const EXTRA_CHECK = '추가 조건';
+/** 지역·업력·연령·업종은 모두 충족했고, 서류로 확인해야 하는 추가 조건만 남은 경우. */
+const onlyExtraConditionOpen = (judgement) =>
+  judgement.checks.every((check) => check.verdict === VERDICT.PASS || check.name === EXTRA_CHECK);
+
+const NOT_ADJUSTABLE = '신청 대상'; // 창업기업 대상이 아닌 공고(주관기관 모집 등)는 조건 차이로 보지 않는다
 /**
- * @param profile 회사 프로필
+ * 조건 하나 차이: 미충족이 정확히 하나이고 나머지 기본 조건은 모두 충족한 경우, 그 미충족 항목을 돌려준다.
+ * 폭넓게 찾아보려는 사용자에게 "무엇이 달라서 안 됐는지"를 보여주기 위한 것이다.
+ */
+function singleGapOf(judgement) {
+  const failed = judgement.checks.filter((check) => check.verdict === VERDICT.FAIL);
+  if (failed.length !== 1 || failed[0].name === NOT_ADJUSTABLE) return null;
+  const othersClear = judgement.checks.every((check) =>
+    check === failed[0] || check.verdict === VERDICT.PASS || check.name === EXTRA_CHECK);
+  return othersClear ? { name: failed[0].name, reason: failed[0].reason } : null;
+}
+
+const grantAmount = (item) => (item.notice.supportType === SUPPORT_TYPE.GRANT ? item.notice.maxAmountKrw ?? 0 : 0);
+const sumGrants = (items) => items.reduce((sum, item) => sum + grantAmount(item), 0);
+
+/**
+ * 화면 맨 위에 쓰는 금액 범위.
+ * confirmed: 모든 조건이 확인된 마감 보조금.  max: 거기에 "추가 조건만 맞았다면" 받을 수 있었던 보조금을 더한 값.
+ */
+function headlineOf(confirmed, conditional) {
+  const withGrant = (items) => items.filter((item) => grantAmount(item) > 0);
+  const all = [...withGrant(confirmed), ...withGrant(conditional)];
+  const latest = [...all].sort(byDeadlineDesc)[0];
+  const biggest = [...all].sort((a, b) => grantAmount(b) - grantAmount(a))[0];
+  const brief = (item) => item && { title: item.notice.title, url: item.notice.url, amountKrw: grantAmount(item), daysAgo: -item.daysLeft };
+  return {
+    confirmedKrw: sumGrants(confirmed),
+    confirmedCount: withGrant(confirmed).length,
+    maxKrw: sumGrants(confirmed) + sumGrants(conditional),
+    maxCount: all.length,
+    latest: brief(latest),
+    biggest: brief(biggest),
+  };
+}
+
+/** 마감 월별로 놓친 보조금을 모은다 (최근 12개월, 오래된 달부터). */
+function monthlyOf(confirmed, conditional, asOf) {
+  const months = Array.from({ length: 12 }, (_, back) => {
+    const date = new Date(`${asOf.slice(0, 7)}-01T00:00:00Z`);
+    date.setUTCMonth(date.getUTCMonth() - (11 - back));
+    return { month: date.toISOString().slice(0, 7), confirmedKrw: 0, conditionalKrw: 0 };
+  });
+  const add = (items, field) => {
+    for (const item of items) {
+      const bucket = months.find((entry) => entry.month === item.notice.applyEnd.slice(0, 7));
+      if (bucket) bucket[field] += grantAmount(item);
+    }
+  };
+  add(confirmed, 'confirmedKrw');
+  add(conditional, 'conditionalKrw');
+  return months;
+}
+
+/**
+ * @param profile 회사 프로필 (업력은 기준일 현재)
  * @param notices 정규화된 공고 목록 (applyEnd: 'YYYY-MM-DD')
  * @param asOf 기준일 'YYYY-MM-DD'
  * @param windowDays 며칠 전에 마감된 공고까지 볼지
  */
 export function buildReport(profile, notices, asOf, windowDays = WINDOW_DAYS) {
   const missedFunding = []; // 자격 충족 + 마감 + 돈이 오가는 지원
+  const missedConditional = []; // 기본 자격 충족 + 추가 조건만 미확인 + 마감 + 돈이 오가는 지원
   const missedOther = []; //   자격 충족 + 마감 + 교육·공간·행사 등
   const open = [];
   const needsCheck = [];
+  const nearMiss = []; //      조건 하나만 달라서 미충족인, 돈이 오가는 지원
   let scanned = 0;
 
   for (const notice of notices) {
@@ -64,23 +171,61 @@ export function buildReport(profile, notices, asOf, windowDays = WINDOW_DAYS) {
     if (daysLeft < -windowDays) continue; // 기간보다 전에 마감된 공고는 범위 밖
     scanned += 1;
 
-    const judgement = judge(profile, notice.conditions);
-    if (judgement.verdict === VERDICT.FAIL) continue;
+    const judgement = judge(profileAtDeadline(profile, daysLeft), notice.conditions);
+    if (judgement.verdict === VERDICT.FAIL) {
+      const gap = isCashSupport(notice) && singleGapOf(judgement);
+      if (gap) nearMiss.push({ notice, daysLeft, ...judgement, gap });
+      continue;
+    }
 
     const item = { notice, daysLeft, ...judgement };
-    if (judgement.verdict === VERDICT.UNKNOWN) needsCheck.push(item);
-    else if (daysLeft >= 0) open.push(item);
+    if (judgement.verdict === VERDICT.UNKNOWN) {
+      const conditionalMiss = daysLeft < 0 && isCashSupport(notice) && onlyExtraConditionOpen(judgement);
+      (conditionalMiss ? missedConditional : needsCheck).push(item);
+    } else if (daysLeft >= 0) open.push(item);
     else if (isCashSupport(notice)) missedFunding.push(item);
     else missedOther.push(item);
   }
+
+  const confirmed = collapseRounds(missedFunding).sort(byGrantThenAmount);
+  const conditional = collapseRounds(missedConditional).sort(byGrantThenAmount);
+  // 큰 숫자에는 확인할 추가 요건이 하나뿐인 공고만 더한다. 요건이 여럿이면 받을 가능성이 낮아 과장이 된다.
+  const plausible = conditional.filter((item) => (item.notice.conditions.extraRequirements?.length ?? 0) <= 1);
 
   return {
     asOf,
     windowDays,
     scanned,
-    missedFunding: summarize(missedFunding.sort(byGrantThenAmount)),
-    missedOther: summarize(missedOther.sort(byDeadlineDesc)),
-    open: summarize(open.sort(byDeadlineAsc)),
+    headline: headlineOf(confirmed, plausible),
+    monthly: monthlyOf(confirmed, plausible, asOf),
+    missedFunding: summarize(confirmed),
+    missedConditional: summarize(conditional),
+    missedOther: summarize(collapseRounds(missedOther).sort(byDeadlineDesc)),
+    open: summarize(collapseRounds(open).sort(byCashThenDeadline)), // 출처가 달라도 같은 사업이면 한 건
     needsCheck: summarize(needsCheck.sort(byDeadlineAsc)),
+    nearMiss: summarize(collapseRounds(nearMiss).sort(byOpenThenAmount)),
   };
+}
+
+const GROUPS = ['missedFunding', 'missedConditional', 'missedOther', 'open', 'needsCheck', 'nearMiss'];
+
+/** 첫 화면용: 공고 목록을 빼고 숫자만 남긴다 (응답 크기를 줄인다). */
+export function withoutItems(report) {
+  const summary = { ...report };
+  for (const key of GROUPS) summary[key] = { ...report[key], items: [] };
+  return summary;
+}
+
+/** 무료 플랜용: 목록마다 앞의 몇 건만 판정 근거를 남기고, 나머지는 서버에서 지운다. */
+export function redactForFreePlan(report, freeCount = FREE_DETAIL_COUNT) {
+  const redactItem = (item, index) => (index < freeCount ? item : {
+    ...item,
+    locked: true,
+    checks: item.checks.map(({ name, verdict }) => ({ name, verdict, reason: null })),
+    ...(item.gap ? { gap: { name: item.gap.name, reason: null } } : {}),
+    notice: { ...item.notice, evidence: {} },
+  });
+  const redacted = { ...report };
+  for (const key of GROUPS) redacted[key] = { ...report[key], items: report[key].items.map(redactItem) };
+  return redacted;
 }

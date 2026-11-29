@@ -80,9 +80,20 @@ export function judge(profile, conditions) {
       (pass) => `대상 연령: ${conditions.ageBands.join(', ')} / 대표: 만 ${profile.ceoAge}세${pass ? '' : ' (대상 아님)'}`),
     checkMembership('업종', conditions.industries, profile.industry,
       (pass) => `대상 업종: ${conditions.industries.join(', ')} / 우리 회사: ${profile.industry}${pass ? '' : ' (대상 아님)'}`),
-  ];
+    checkExtraRequirements(conditions),
+  ].filter(Boolean);
 
   return { verdict: overallVerdict(checks), checks };
+}
+
+// 네 가지 항목으로 판정할 수 없는 조건(투자 유치 실적, 특정 대상 등)이 있으면 충족으로 세지 않는다.
+function checkExtraRequirements(conditions) {
+  const extras = conditions.extraRequirements;
+  if (extras === undefined) return null; // 추가 조건을 추출하지 않은 출처
+  if (extras === null) return { name: '추가 조건', verdict: VERDICT.UNKNOWN, reason: '추가 자격 조건이 있는지 확인하지 못함' };
+  return extras.length === 0
+    ? { name: '추가 조건', verdict: VERDICT.PASS, reason: '그 밖의 자격 조건 없음' }
+    : { name: '추가 조건', verdict: VERDICT.UNKNOWN, reason: `직접 확인 필요: ${extras.join(', ')}` };
 }
 
 function overallVerdict(checks) {
