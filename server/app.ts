@@ -199,7 +199,7 @@ app.get('/alerts', async (c) => {
   return c.json<AlertsResponse>({ alerts, sources });
 });
 
-// 주기 작업. Supabase Cron이 CRON_SECRET을 붙여 호출한다 (supabase/cron.sql).
+// 주기 작업. Supabase Cron이 CRON_SECRET을 붙여 호출한다 (supabase/migrations의 cron_jobs).
 const JOBS: Record<string, () => Promise<object>> = { kstartup: pollKstartup, bizinfo: pollBizinfo, boards: watchBoards, reminders: sendReminders };
 
 app.post('/jobs/:name', async (c) => {

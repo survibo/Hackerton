@@ -27,7 +27,7 @@ server/
   app.ts    HTTP 라우트
 src/        화면 (pages, components, lib)
 scripts/    대량 수집(collect), 추가 조건 구조화(structure-requirements), 이전 데이터 이관(import-legacy)
-supabase/   migrations(스키마), cron.sql(주기 작업 등록), config.toml(로컬 실행 설정)
+supabase/   migrations(스키마와 주기 작업 등록), config.toml(로컬 실행 설정)
 test/       판정·집계 규칙 테스트
 ```
 
@@ -63,7 +63,7 @@ npx supabase start      # API http://127.0.0.1:56321 — 출력되는 anon / ser
    npm run collect -- bizinfo
    npm run structure                  # 추가 조건 문장을 회사 사실에 연결
    ```
-4. **주기 작업**: `supabase/cron.sql`의 주소와 비밀 값을 바꿔 SQL Editor에서 실행한다.
+4. **주기 작업**: 일정은 마이그레이션(`cron_jobs`)에 들어 있다. 비밀 값만 두 곳에 같은 값으로 넣는다. Vercel 환경 변수 `CRON_SECRET`, 그리고 Supabase SQL Editor에서 `select vault.create_secret('<값>', 'cron_secret');`. 배포 주소가 바뀌면 `call_job` 함수의 주소를 고친다.
 
 ## 동작 방식
 
