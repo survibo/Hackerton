@@ -1,5 +1,5 @@
 // 작은 공용 조각: 배지, 선택 버튼, 창, 로딩, 오류, 빈 상태.
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { VERDICT } from '../../shared/constants.js';
 import type { Verdict } from '../../shared/types.js';
@@ -47,8 +47,20 @@ export function Segmented<T extends string | number>({ options, value, onChange,
 export function Chips<T extends string>({ options, value, onChange, label }: {
   options: Option<T>[]; value: T; onChange: (value: T) => void; label: string;
 }) {
+  // 좁은 화면에서는 줄이 옆으로 넘친다. 고른 칩이 밖에 있으면 (다른 화면에서 링크로 들어왔을 때) 보이게 옮긴다.
+  const row = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const container = row.current;
+    const chip = container?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!container || !chip) return;
+    const left = chip.offsetLeft - container.offsetLeft;
+    if (left < container.scrollLeft || left + chip.offsetWidth > container.scrollLeft + container.clientWidth) {
+      container.scrollTo({ left: left - (container.clientWidth - chip.offsetWidth) / 2, behavior: 'smooth' });
+    }
+  }, [value, options]); // 건수가 늦게 채워지면 칩 너비가 바뀐다
+
   return (
-    <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]" role="group" aria-label={label}>
+    <div ref={row} className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]" role="group" aria-label={label}>
       {options.map((option) => {
         const selected = option.value === value;
         return (
