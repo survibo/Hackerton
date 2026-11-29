@@ -1,7 +1,7 @@
 // "전체"로 분류된 공고 다시 확인: 업종이 "전체"(제한 없음)로 저장된 공고 가운데 실제로는 분야가 정해진 것을 본문으로 다시 가려낸다.
 // 본문은 출처 API에서 다시 받아 DB에도 남긴다(notices.body). 게시판 출처는 다시 받지 않는다.
 //   npm run recheck:all            전부 확인해서 저장
-//   npm run recheck:all -- --dry   앞의 마흔 묶음만 확인해 보고 저장하지 않는다
+//   npm run recheck:all -- --dry   앞의 마흔 묶음(160건)만 확인해 보고 저장하지 않는다
 import { ALL_INDUSTRIES, INDUSTRIES, INDUSTRY_HINTS, OTHER_INDUSTRY } from '../shared/constants.js';
 import { db } from '../server/db.js';
 import { isQuoted, MAX_BODY_LENGTH, type RawNotice } from '../server/extract/extractor.js';
@@ -53,6 +53,41 @@ const SCHEMA = {
   required: ['results'],
 };
 
+// 모델이 업종이 아닌 조건(인증, 신분, 교육 주제)을 업종 한정으로 잘못 보는 일이 있어, 근거 문장으로 한 번 더 거른다.
+// 근거에 그 업종을 가리키는 낱말이 실제로 있어야 하고, 모집 대상을 말하는 문장이어야 한다.
+const KEYWORDS: Record<string, string[]> = {
+  'AI·SW': ['AI', '인공지능', '소프트웨어', 'SW', '데이터', 'ICT', 'SaaS', '정보통신', '정보보호', '메타버스'],
+  '바이오·헬스케어': ['바이오', '헬스', '의료', '제약', '신약', '생명'],
+  '제조·하드웨어': ['제조', '소재', '부품', '장비', '기계', '뿌리'],
+  '반도체·로봇': ['반도체', '로봇', '센서', '양자', '디스플레이'],
+  '모빌리티·항공·해양': ['모빌리티', '자동차', '드론', '항공', '우주', '조선', '해양', '교통', '물류'],
+  '에너지·환경': ['에너지', '환경', '기후', '탄소', '배터리', '이차전지', '수소', '자원순환'],
+  '농식품': ['농업', '농식품', '식품', '축산', '수산', '푸드', '농촌', '농산', '농생명'],
+  '콘텐츠·문화': ['콘텐츠', '문화', '게임', '영상', '음악', '웹툰', '예술', '디자인', '미디어', '영화', '방송', '출판'],
+  '패션·뷰티': ['패션', '뷰티', '화장품', '의류', '섬유'],
+  '유통·커머스': ['유통', '커머스', '도소매', '쇼핑'],
+  '핀테크': ['핀테크', '금융', '결제', '보험', '블록체인'],
+  '관광': ['관광', '여행', '숙박', '레저', '스포츠', 'MICE'],
+  '교육': ['에듀테크', '교육 서비스', '교육산업', '교육 분야'],
+  '건설·부동산': ['건설', '건축', '부동산', '프롭테크', '스마트시티', '국토'],
+  '외식·생활서비스': ['외식', '음식점', '카페', '미용'],
+};
+const ORGANIZATION_NAME = /\S*(센터|진흥원|재단|대학교|대학|공사|공단|협회|연구원|연구소|유통원|허브|캠퍼스|테크노파크)/g;
+// 한정이 아닌 문장의 표지: 우대·가점, 예외 조항("단, ○○ 분야는 10년까지"), 여러 트랙·부문 중 하나, 일반창업까지 받는 모집 분야.
+const NOT_A_RESTRICTION = /우대|가점|단,|분야\)?는|Track|트랙|섹션|부문|일반\s*창업|교육\s*:/;
+const TARGET_WORDS = ['분야', '산업', '업종', '영위', '기업', '스타트업', '창업'];
+
+/** 근거 문장이 뒷받침하는 업종만 남긴다. 뒷받침하지 못한 업종이 있었으면 "기타"를 붙여 미충족으로 단정하지 않게 한다. */
+export function supportedIndustries(industries: string[], evidence: string): string[] {
+  if (!TARGET_WORDS.some((word) => evidence.includes(word)) || NOT_A_RESTRICTION.test(evidence)) return [];
+  // 기관·시설 이름에 들어 있는 분야("생명공학창업보육센터")는 모집 대상의 한정이 아니다.
+  const sentence = evidence.replace(ORGANIZATION_NAME, ' ');
+  const specific = industries.filter((industry) => industry !== OTHER_INDUSTRY);
+  const supported = specific.filter((industry) => KEYWORDS[industry]?.some((word) => sentence.includes(word)));
+  if (supported.length === 0) return [];
+  return supported.length < industries.length ? [...supported, OTHER_INDUSTRY] : supported;
+}
+
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 let nextSlot = 0;
 async function paced<T>(task: () => Promise<T>): Promise<T> {
@@ -83,7 +118,8 @@ async function recheck(batch: RawNotice[]): Promise<Map<string, { industries: st
     const industries = Array.isArray(result?.industries) ? [...new Set<string>(result.industries)].filter((value) => (INDUSTRIES as readonly string[]).includes(value)) : [];
     if (!notice || industries.length === 0 || result.industries.includes(ALL_INDUSTRIES)) continue;
     if (typeof result.evidence !== 'string' || !isQuoted(result.evidence, notice.text)) continue;
-    narrowed.set(notice.id, { industries, evidence: result.evidence.slice(0, 300) });
+    const supported = supportedIndustries(industries, result.evidence);
+    if (supported.length) narrowed.set(notice.id, { industries: supported, evidence: result.evidence.slice(0, 300) });
   }
   return narrowed;
 }

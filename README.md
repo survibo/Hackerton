@@ -26,7 +26,7 @@ server/
   notify.ts 메일·푸시 발송과 문구
   app.ts    HTTP 라우트
 src/        화면 (pages, components, lib)
-scripts/    대량 수집(collect), 추가 조건 구조화(structure-requirements), 이전 데이터 이관(import-legacy)
+scripts/    대량 수집(collect), 추가 조건 구조화(structure-requirements), 업종 재분류(reclassify-industries, recheck-all-industries), 이전 데이터 이관(import-legacy)
 supabase/   migrations(스키마와 주기 작업 등록), config.toml(로컬 실행 설정)
 test/       판정·집계 규칙 테스트
 ```
