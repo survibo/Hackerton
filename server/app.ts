@@ -16,7 +16,7 @@ import { parseEvent, verifySignature } from './groble.js';
 import { pollBizinfo, pollKstartup, sendReminders, today, watchBoards } from './jobs.js';
 import { pushSubscribeUrl, sendPush } from './notify.js';
 import { BIZINFO } from './sources/bizinfo.js';
-import { BOARD_TARGETS } from './sources/boards.js';
+import { BOARD_TARGETS, probeBoard } from './sources/boards.js';
 import { KSTARTUP } from './sources/kstartup.js';
 
 const NEW_VISIT_GAP_MS = 30 * 60 * 1000; // 이보다 오래 비웠다가 오면 새 방문으로 본다
@@ -258,9 +258,21 @@ app.get('/alerts', async (c) => {
 // 주기 작업. Supabase Cron이 CRON_SECRET을 붙여 호출한다 (supabase/migrations의 cron_jobs).
 const JOBS: Record<string, () => Promise<object>> = { kstartup: pollKstartup, bizinfo: pollBizinfo, boards: watchBoards, reminders: sendReminders };
 
-app.post('/jobs/:name', async (c) => {
+const isCron = (c: Context) => {
   const secret = process.env.CRON_SECRET;
-  if (!secret || c.req.header('authorization') !== `Bearer ${secret}`) return c.json({ error: '권한이 없습니다.' }, 401);
+  return Boolean(secret) && c.req.header('authorization') === `Bearer ${secret}`;
+};
+
+// 게시판 하나를 운영 서버에서 받아 보기만 한다. 글 목록을 못 찾을 때 원인을 보려고 쓴다.
+app.post('/jobs/probe/:board', async (c) => {
+  if (!isCron(c)) return c.json({ error: '권한이 없습니다.' }, 401);
+  const target = BOARD_TARGETS.find((board) => board.id === c.req.param('board'));
+  if (!target) return c.json({ error: '없는 게시판입니다.' }, 404);
+  return c.json(await probeBoard(target).catch((error) => ({ error: error instanceof Error ? error.message : String(error) })));
+});
+
+app.post('/jobs/:name', async (c) => {
+  if (!isCron(c)) return c.json({ error: '권한이 없습니다.' }, 401);
   const job = JOBS[c.req.param('name')];
   if (!job) return c.json({ error: '없는 작업입니다.' }, 404);
   return c.json(await job());

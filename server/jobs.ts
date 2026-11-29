@@ -15,7 +15,7 @@ import { extractNotice, type RawNotice } from './extract/extractor.js';
 import { guardByTitle } from './extract/titleGuard.js';
 import { describeAmount, describeDeadline, DISCLAIMER, sendEmail, sendPush } from './notify.js';
 import { BIZINFO, fetchNoticesSince as fetchOpenBizinfoNotices } from './sources/bizinfo.js';
-import { BOARD_TARGETS, extractBodyText, fetchHtml, looksLikeSupportNotice, parseBoard, type BoardTarget } from './sources/boards.js';
+import { BOARD_TARGETS, describePage, extractBodyText, fetchHtml, looksLikeSupportNotice, parseBoard, type BoardTarget } from './sources/boards.js';
 import { fetchLatestNotices, KSTARTUP } from './sources/kstartup.js';
 
 const NOTICES_PER_RUN = 5; //    공식 API 출처 하나에서 한 번에 추출하는 새 공고 수
@@ -97,9 +97,10 @@ const shortHash = (text: string) => createHash('sha1').update(text).digest('hex'
  * 처음 확인하는 게시판은 최신 글 몇 건만 메일 없이 수집하고, 나머지 기존 글은 본 것으로 친다.
  */
 async function checkBoard(target: BoardTarget, state: SourceState | undefined): Promise<number> {
-  const posts = parseBoard(await fetchHtml(target.url), target);
+  const html = await fetchHtml(target.url);
+  const posts = parseBoard(html, target);
   // 글이 하나도 안 잡히면 본 것으로 기록하지 않는다. 빈 기준선이 남으면 다음에 기존 글이 전부 새 글로 잡힌다.
-  if (posts.length === 0) throw new Error('글 목록을 찾지 못했습니다 (페이지 구조가 바뀌었거나 접근이 막혔습니다)');
+  if (posts.length === 0) throw new Error(`글 목록을 찾지 못했습니다 (페이지 구조가 바뀌었거나 접근이 막혔습니다). ${describePage(html)}`);
   const isFirstVisit = !state?.seenIds;
   const seen = new Set(state?.seenIds ?? []);
   const candidates = posts.filter((post) => !seen.has(post.id) && looksLikeSupportNotice(post.title));

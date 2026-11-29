@@ -75,6 +75,20 @@ export function extractBodyText(html: string, selector: string): string {
   return text.replace(/&(quot|lt|gt|nbsp|amp);/g, (entity) => ENTITIES[entity]).replace(/\s+/g, ' ').trim().slice(0, MAX_BODY_LENGTH);
 }
 
+/** 글을 못 찾았을 때 무엇을 받았는지 남긴다 (차단 페이지인지, 구조가 바뀐 것인지 가리려고). */
+export function describePage(html: string): string {
+  const title = cheerio.load(html)('title').first().text().replace(/\s+/g, ' ').trim().slice(0, 60);
+  return `받은 페이지: ${title ? `"${title}"` : '제목 없음'}, ${html.length.toLocaleString('en-US')}자`;
+}
+
+/** 운영 서버에서 게시판 목록을 받아 보기만 한다 (저장하지 않음). */
+export async function probeBoard(target: BoardTarget) {
+  const response = await fetch(target.url, { headers: { 'user-agent': USER_AGENT }, signal: AbortSignal.timeout(15_000) });
+  const html = await response.text();
+  const posts = parseBoard(html, target);
+  return { status: response.status, page: describePage(html), posts: posts.length, first: posts[0]?.title ?? null, head: posts.length ? undefined : html.slice(0, 1500) };
+}
+
 export async function fetchHtml(url: string): Promise<string> {
   const response = await fetch(url, { headers: { 'user-agent': USER_AGENT }, signal: AbortSignal.timeout(15_000) });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
