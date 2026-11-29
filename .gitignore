@@ -1,3 +1,6 @@
 node_modules/
+dist/
 .env
-data/watch-state.json
+.env.local
+.vercel/
+.vitest/

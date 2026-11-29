@@ -1,23 +1,42 @@
 {
   "name": "missed-grants",
-  "version": "1.0.0",
-  "description": "예비·초기 창업자가 자격이 되는데도 놓친 지원사업을 금액으로 보여주고, 새 공고가 뜨면 자격을 판정해서 먼저 알려주는 서비스. 아이디어 경진대회 시연용 웹앱이다.",
-  "main": "index.js",
-  "scripts": {
-    "test": "node --test",
-    "start": "node --env-file=.env src/server.js",
-    "css": "npx --yes tailwindcss@3.4.17 -c tailwind.config.cjs -i tailwind.input.css -o public/vendor/tailwind.css --minify",
-    "collect": "node --env-file=.env scripts/build-notices.js",
-    "collect:bizinfo": "node --env-file=.env scripts/build-bizinfo.js",
-    "structure": "node --env-file=.env scripts/structure-requirements.js",
-    "reset": "node -e \"for (const f of ['data/board.json','data/watch-state.json']) require('fs').rmSync(f,{force:true})\""
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "private": true,
+  "version": "2.0.0",
   "type": "module",
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,green \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "tsx watch --env-file=.env server/dev.ts",
+    "dev:web": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "collect": "tsx --env-file=.env scripts/collect.ts",
+    "import:legacy": "tsx --env-file=.env scripts/import-legacy.ts",
+    "structure": "tsx --env-file=.env scripts/structure-requirements.ts"
+  },
   "dependencies": {
+    "@supabase/supabase-js": "^2.119.2",
+    "@tanstack/react-query": "^5.108.4",
     "cheerio": "^1.2.0",
-    "express": "^5.3.0"
+    "hono": "^4.13.23",
+    "lucide-react": "^1.83.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@hono/node-server": "^2.1.11",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "concurrently": "^10.0.7",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
   }
 }
