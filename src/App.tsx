@@ -6,9 +6,10 @@ import { Home } from './pages/Home.js';
 import { My } from './pages/My.js';
 import { Notices } from './pages/Notices.js';
 import { Pricing } from './pages/Pricing.js';
+import { Settings } from './pages/Settings.js';
 
 function NotFound() {
-  return <EmptyState title="페이지를 찾지 못했습니다"><Link to="/" className="text-brand-600 underline">첫 화면으로</Link></EmptyState>;
+  return <EmptyState title="페이지를 찾지 못했습니다"><Link to="/" className="link">첫 화면으로</Link></EmptyState>;
 }
 
 export function App() {
@@ -21,6 +22,7 @@ export function App() {
           <Route path="my" element={<My />} />
           <Route path="alerts" element={<Alerts />} />
           <Route path="pricing" element={<Pricing />} />
+          <Route path="settings" element={<Settings />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

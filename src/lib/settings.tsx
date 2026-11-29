@@ -6,6 +6,7 @@ import type { MeResponse, MeUpdateRequest, Profile } from '../../shared/types.js
 import { api } from './api.js';
 import { useAuth } from './auth.js';
 import { useMe, useReport } from './queries.js';
+import { showToast } from './toast.js';
 
 export type Facts = Record<string, boolean>;
 
@@ -53,6 +54,10 @@ interface SettingsValue {
   setFacts: (facts: Facts) => void;
   windowDays: number;
   setWindowDays: (days: number) => void;
+  /** 회사 정보를 한 번이라도 직접 정했는지. 아니면 첫 화면에서 먼저 묻는다. */
+  configured: boolean;
+  /** configured를 알 수 있는 상태인지 (로그인 계정 정보를 받는 중이면 false) */
+  ready: boolean;
 }
 
 const SettingsContext = createContext<SettingsValue | null>(null);
@@ -62,13 +67,14 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const me = useMe();
   const [localProfile, setLocalProfile] = useState(loadProfile);
+  const [localConfigured, setLocalConfigured] = useState(() => isProfile(readStored(PROFILE_KEY)));
   const [localFacts, setLocalFacts] = useState(loadFacts);
   const [windowDays, setWindowDaysState] = useState(loadWindowDays);
 
   // 화면은 바로 바꾸고, 저장이 끝나면 계정 값과 판정 결과를 다시 받는다.
   const saveToAccount = useCallback(async (change: MeUpdateRequest) => {
     queryClient.setQueryData<MeResponse>(['me', userId], (current) => (current ? { ...current, ...change } as MeResponse : current));
-    await api('/me', { method: 'PUT', body: change }).catch(() => undefined);
+    await api('/me', { method: 'PUT', body: change }).catch(() => showToast('저장하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'));
     queryClient.invalidateQueries({ queryKey: ['me'] });
     if (change.facts) queryClient.invalidateQueries({ queryKey: ['report'] });
   }, [queryClient, userId]);
@@ -76,15 +82,16 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   // 처음 로그인한 계정에는 브라우저에 있던 값을 올려 준다.
   const uploadedFor = useRef<string | null>(null);
   useEffect(() => {
-    if (!userId || !me.data || me.data.profile || uploadedFor.current === userId) return;
+    if (!userId || !localConfigured || !me.data || me.data.profile || uploadedFor.current === userId) return;
     uploadedFor.current = userId;
     saveToAccount({ profile: localProfile, facts: localFacts });
-  }, [userId, me.data, localProfile, localFacts, saveToAccount]);
+  }, [userId, localConfigured, me.data, localProfile, localFacts, saveToAccount]);
 
   const value = useMemo<SettingsValue>(() => ({
     profile: (userId && me.data?.profile) || localProfile,
     setProfile: (profile) => {
       setLocalProfile(profile);
+      setLocalConfigured(true);
       localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
       if (userId) saveToAccount({ profile });
     },
@@ -99,7 +106,9 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       setWindowDaysState(days);
       localStorage.setItem(WINDOW_KEY, String(days));
     },
-  }), [userId, me.data?.profile, me.data?.facts, localProfile, localFacts, windowDays, saveToAccount]);
+    configured: localConfigured || Boolean(userId && me.data?.profile),
+    ready: localConfigured || !userId || !me.isPending,
+  }), [userId, me.data?.profile, me.data?.facts, me.isPending, localProfile, localConfigured, localFacts, windowDays, saveToAccount]);
 
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
 }

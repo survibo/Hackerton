@@ -1,12 +1,14 @@
 import { useState, type FormEvent } from 'react';
-import { X } from 'lucide-react';
 import { useAuth } from '../lib/auth.js';
 import { supabase } from '../lib/supabase.js';
+import { Modal, Segmented } from './ui.js';
 
-const COPY = {
-  signIn: { title: '로그인', submit: '로그인', switch: '처음이신가요? 회원가입' },
-  signUp: { title: '회원가입', submit: '가입하고 시작하기', switch: '이미 계정이 있나요? 로그인' },
-};
+type Mode = 'signIn' | 'signUp';
+const MODES: { value: Mode; label: string }[] = [
+  { value: 'signIn', label: '로그인' },
+  { value: 'signUp', label: '회원가입' },
+];
+const SUBMIT: Record<Mode, string> = { signIn: '로그인', signUp: '가입하고 시작하기' };
 
 const MESSAGES: Record<string, string> = {
   'Invalid login credentials': '이메일 또는 비밀번호가 맞지 않습니다.',
@@ -16,7 +18,7 @@ const MESSAGES: Record<string, string> = {
 
 export function AuthDialog() {
   const { dialogOpen, closeAuth } = useAuth();
-  const [mode, setMode] = useState<'signIn' | 'signUp'>('signIn');
+  const [mode, setMode] = useState<Mode>('signIn');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -25,7 +27,6 @@ export function AuthDialog() {
 
   if (!dialogOpen || !supabase) return null;
   const client = supabase;
-  const copy = COPY[mode];
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -43,33 +44,25 @@ export function AuthDialog() {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4" onMouseDown={closeAuth}>
-      <div className="card w-full max-w-sm p-6 shadow-xl" role="dialog" aria-modal="true" aria-label={copy.title} onMouseDown={(event) => event.stopPropagation()}>
-        <div className="mb-1 flex items-center justify-between">
-          <h2 className="text-lg font-bold">{copy.title}</h2>
-          <button className="rounded-md p-1 text-muted hover:bg-surface" onClick={closeAuth} aria-label="닫기"><X className="size-5" /></button>
+    <Modal title={mode === 'signIn' ? '로그인' : '회원가입'} onClose={closeAuth}>
+      <p className="mb-5 text-sm leading-relaxed text-muted">내 조건과 저장한 공고를 계정에 보관하고, 자격이 되는 새 공고를 메일로 받습니다.</p>
+      <Segmented label="로그인 또는 회원가입" full options={MODES} value={mode}
+        onChange={(next) => { setMode(next); setError(null); setNotice(null); }} />
+      <form onSubmit={submit} className="mt-5 space-y-4">
+        <div>
+          <label className="label" htmlFor="auth-email">이메일</label>
+          <input id="auth-email" className="field" type="email" autoComplete="email" required autoFocus value={email} onChange={(event) => setEmail(event.target.value)} />
         </div>
-        <p className="mb-5 text-sm text-muted">회사 정보와 담은 공고를 저장하고, 자격이 되는 새 공고를 메일로 받습니다.</p>
-        <form onSubmit={submit} className="space-y-3">
-          <div>
-            <label className="label" htmlFor="auth-email">이메일</label>
-            <input id="auth-email" className="field" type="email" autoComplete="email" required autoFocus value={email} onChange={(event) => setEmail(event.target.value)} />
-          </div>
-          <div>
-            <label className="label" htmlFor="auth-password">비밀번호</label>
-            <input id="auth-password" className="field" type="password" required minLength={6}
-              autoComplete={mode === 'signIn' ? 'current-password' : 'new-password'}
-              value={password} onChange={(event) => setPassword(event.target.value)} />
-          </div>
-          {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
-          {notice && <p className="text-sm text-emerald-700" role="status">{notice}</p>}
-          <button className="btn-primary w-full" disabled={busy}>{busy ? '처리 중…' : copy.submit}</button>
-        </form>
-        <button className="mt-4 w-full text-center text-sm text-brand-600 hover:underline"
-          onClick={() => { setMode(mode === 'signIn' ? 'signUp' : 'signIn'); setError(null); setNotice(null); }}>
-          {copy.switch}
-        </button>
-      </div>
-    </div>
+        <div>
+          <label className="label" htmlFor="auth-password">비밀번호{mode === 'signUp' && ' (6자 이상)'}</label>
+          <input id="auth-password" className="field" type="password" required minLength={6}
+            autoComplete={mode === 'signIn' ? 'current-password' : 'new-password'}
+            value={password} onChange={(event) => setPassword(event.target.value)} />
+        </div>
+        {error && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{error}</p>}
+        {notice && <p className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status">{notice}</p>}
+        <button className="btn-primary w-full" disabled={busy}>{busy ? '처리 중…' : SUBMIT[mode]}</button>
+      </form>
+    </Modal>
   );
 }

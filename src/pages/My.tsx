@@ -1,69 +1,60 @@
-// 내 공고: 담은 공고, 회사 사실, 알림 설정.
+// 내 공고: 저장한 공고와 진행 상태.
+import { useState } from 'react';
 import { Link } from 'react-router';
-import { FactsEditor } from '../components/Conditions.js';
+import { TRACK_STATUSES } from '../../shared/constants.js';
+import type { TrackStatus } from '../../shared/types.js';
 import { NoticeCard } from '../components/NoticeCard.js';
-import { EmptyState, ErrorState, LoginRequired, PageHeader, Spinner } from '../components/ui.js';
+import { CardSkeletons, Chips, EmptyState, ErrorState, LoginRequired, PageHeader, Spinner } from '../components/ui.js';
 import { useAuth } from '../lib/auth.js';
-import { useMe, useUpdateMe } from '../lib/queries.js';
-import { useSettings, useSettingsReport } from '../lib/settings.js';
+import { useSettingsReport } from '../lib/settings.js';
 
-function CompanyFacts() {
-  const { facts, setFacts } = useSettings();
-  return (
-    <section className="card p-5">
-      <h2 className="text-base font-bold">추가 조건</h2>
-      <p className="mb-4 mt-0.5 text-sm text-muted">한 번 답해 두면 여러 공고의 추가 조건이 자동으로 확인됩니다. 모르는 항목은 그대로 두세요.</p>
-      <FactsEditor facts={facts} onChange={setFacts} wide />
-    </section>
-  );
-}
-
-function NotifySetting({ email, notifyEmail }: { email: string | null; notifyEmail: boolean }) {
-  const update = useUpdateMe();
-  return (
-    <section className="card flex flex-wrap items-center justify-between gap-3 p-5">
-      <div>
-        <h2 className="text-base font-bold">이메일 알림</h2>
-        <p className="mt-0.5 text-sm text-muted">자격이 되는 새 공고와, 담은 공고의 마감 7일 전·1일 전에 {email ?? '가입한 이메일'}로 알려드립니다.</p>
-      </div>
-      <button role="switch" aria-checked={notifyEmail} aria-label="이메일 알림" disabled={update.isPending}
-        onClick={() => update.mutate({ notifyEmail: !notifyEmail })}
-        className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${notifyEmail ? 'bg-brand-600' : 'bg-slate-300'}`}>
-        <span className={`absolute top-1 size-5 rounded-full bg-white transition-all ${notifyEmail ? 'left-6' : 'left-1'}`} />
-      </button>
-    </section>
-  );
-}
+const ALL = '전체';
+type Filter = TrackStatus | typeof ALL;
 
 export function My() {
   const { userId, loading } = useAuth();
-  const me = useMe();
   const report = useSettingsReport('summary');
+  const [filter, setFilter] = useState<Filter>(ALL);
 
   if (loading) return <Spinner />;
-  if (!userId) return <><PageHeader title="내 공고" /><LoginRequired what="담은 공고와 회사 정보를 보려면" /></>;
+  if (!userId) {
+    return (
+      <>
+        <PageHeader title="내 공고" />
+        <LoginRequired title="관심 있는 공고를 저장해 두세요">로그인하면 공고를 저장하고, 마감 7일 전과 1일 전에 메일로 알려드립니다.</LoginRequired>
+      </>
+    );
+  }
 
   const tracked = report.data?.tracked;
+  const count = (status: TrackStatus) => tracked?.filter((item) => item.status === status).length ?? 0;
+  const options = [
+    { value: ALL as Filter, label: ALL, count: tracked?.length },
+    ...TRACK_STATUSES.filter((status) => count(status) > 0).map((status) => ({ value: status as Filter, label: status, count: count(status) })),
+  ];
+  const shown = tracked?.filter((item) => filter === ALL || item.status === filter);
+
   return (
-    <div className="space-y-5">
-      <PageHeader title="내 공고" description="담아 둔 공고의 진행 상태를 관리합니다. '관심' 상태인 공고는 마감 전에 다시 알려드립니다." />
+    <div className="space-y-4">
+      <PageHeader title="내 공고" description="‘관심’ 상태인 공고는 마감 7일 전과 1일 전에 다시 알려드립니다." />
 
-      <section className="space-y-3">
-        {!tracked ? (
-          report.isError ? <ErrorState error={report.error} onRetry={() => report.refetch()} /> : <Spinner />
-        ) : tracked.length === 0 ? (
-          <EmptyState title="아직 담은 공고가 없습니다">
-            <Link to="/notices" className="text-brand-600 underline">공고 목록</Link>에서 관심 있는 공고를 담아 보세요.
-          </EmptyState>
-        ) : tracked.map((item) => <NoticeCard key={item.notice.id} item={item} trackStatus={item.status} />)}
-      </section>
-
-      {me.data ? (
+      {!tracked || !shown ? (
+        report.isError ? <ErrorState error={report.error} onRetry={() => report.refetch()} /> : <CardSkeletons />
+      ) : tracked.length === 0 ? (
+        <EmptyState title="아직 저장한 공고가 없습니다">
+          <p>공고 카드의 ‘저장’을 누르면 여기에 모입니다.</p>
+          <Link to="/notices" className="btn-primary mt-5">공고 보러 가기</Link>
+        </EmptyState>
+      ) : (
         <>
-          <CompanyFacts />
-          <NotifySetting email={me.data.email} notifyEmail={me.data.notifyEmail} />
+          {options.length > 2 && <Chips label="진행 상태" options={options} value={filter} onChange={setFilter} />}
+          <div className="space-y-3">
+            {shown.length === 0
+              ? <EmptyState title="이 상태의 공고가 없습니다"><button className="link" onClick={() => setFilter(ALL)}>전체 보기</button></EmptyState>
+              : shown.map((item) => <NoticeCard key={item.notice.id} item={item} trackStatus={item.status} />)}
+          </div>
         </>
-      ) : me.isError ? <ErrorState error={me.error} onRetry={() => me.refetch()} /> : null}
+      )}
     </div>
   );
 }

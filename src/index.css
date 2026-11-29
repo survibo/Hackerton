@@ -5,17 +5,24 @@
     "Malgun Gothic", "Noto Sans KR", "Segoe UI", sans-serif;
 
   --color-brand-50: #eef4ff;
-  --color-brand-100: #dbe6fe;
-  --color-brand-200: #bfd3fd;
-  --color-brand-500: #2f62e0;
-  --color-brand-600: #1f4fc9;
-  --color-brand-700: #1b3f9e;
+  --color-brand-100: #dbe7ff;
+  --color-brand-200: #b9d0ff;
+  --color-brand-300: #8fb3ff;
+  --color-brand-500: #3b76f6;
+  --color-brand-600: #2463eb;
+  --color-brand-700: #1b4fc4;
   --color-brand-900: #14275c;
 
-  --color-ink: #111827;
-  --color-muted: #5b6474;
-  --color-line: #e3e7ee;
-  --color-surface: #f6f8fb;
+  --color-ink: #191f28;
+  --color-body: #333d4b;
+  --color-muted: #6b7684;
+  --color-faint: #8b95a1;
+  --color-line: #e5e8eb;
+  --color-fill: #f2f4f6;
+  --color-surface: #f4f6f8;
+
+  --shadow-card: 0 1px 2px rgb(25 31 40 / 0.04);
+  --shadow-pop: 0 12px 40px rgb(25 31 40 / 0.16);
 }
 
 @layer base {
@@ -23,14 +30,18 @@
     color: var(--color-ink);
     background: var(--color-surface);
     -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    letter-spacing: -0.01em;
   }
   body {
     min-height: 100vh;
     word-break: keep-all;
+    overflow-wrap: anywhere;
   }
   button,
   select,
-  a {
+  a,
+  summary {
     cursor: pointer;
   }
   button:disabled {
@@ -40,23 +51,49 @@
     outline: 2px solid var(--color-brand-500);
     outline-offset: 2px;
   }
+  summary::-webkit-details-marker {
+    display: none;
+  }
 }
 
-@utility card {
-  @apply rounded-2xl border border-line bg-white;
+@layer components {
+  .card {
+    @apply rounded-3xl bg-white shadow-card;
+  }
+  .btn,
+  .btn-primary,
+  .btn-ghost {
+    @apply inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-4 text-[15px] font-semibold transition-colors disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-brand-600 text-white hover:bg-brand-700;
+  }
+  .btn-ghost {
+    @apply bg-fill text-body hover:bg-line;
+  }
+  .btn-sm {
+    @apply h-9 rounded-lg px-3 text-sm;
+  }
+  .field {
+    @apply h-11 w-full rounded-xl border border-transparent bg-fill px-3.5 text-[15px] text-ink outline-none transition-colors placeholder:text-faint focus:border-brand-500 focus:bg-white;
+  }
+  .label {
+    @apply mb-1.5 block text-[13px] font-medium text-muted;
+  }
+  .link {
+    @apply font-semibold text-brand-600 hover:underline;
+  }
+  .skeleton {
+    @apply animate-pulse rounded-lg bg-fill;
+  }
 }
-@utility btn {
-  @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors disabled:opacity-50;
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
-@utility btn-primary {
-  @apply inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand-600 px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-700 disabled:opacity-50;
-}
-@utility btn-ghost {
-  @apply inline-flex items-center justify-center gap-1.5 rounded-lg border border-line bg-white px-3.5 py-2 text-sm font-semibold text-ink transition-colors hover:bg-surface disabled:opacity-50;
-}
-@utility field {
-  @apply w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink;
-}
-@utility label {
-  @apply mb-1 block text-xs font-medium text-muted;
+@utility animate-rise {
+  animation: rise 0.18s ease-out;
 }
