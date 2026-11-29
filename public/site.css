@@ -76,3 +76,7 @@ html { scroll-behavior: smooth; scrollbar-gutter: stable; }
 #notice-list > li.closed a, #notice-list > li.closed p, #notice-list > li.closed summary { color: #7b8794; }
 #notice-list > li.closed span[class*="rounded"] { filter: grayscale(1); opacity: .75; }
 #notice-list > li.closed:hover { transform: none; box-shadow: none; }
+
+/* 로그인 여부에 따라 보이는 화면. html[data-member]는 session.js가 붙인다 */
+html:not([data-member]) .member-only { display: none; }
+html[data-member] .guest-only { display: none; }

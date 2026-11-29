@@ -5,6 +5,7 @@ import { withoutItems, buildReport, redactForFreePlan, WINDOW_DAYS, WINDOW_OPTIO
 import { VERDICT } from './domain/eligibility.js';
 import { COMPANY_FACTS, createRequirementResolver, requirementKey, sanitizeFacts } from './domain/requirements.js';
 import { TRACK_STATUS, TRACK_STATUSES, trackedItems } from './domain/tracking.js';
+import { deadlineEntries } from './domain/deadlines.js';
 import { readJson } from './storage/jsonFile.js';
 import { REGIONS, INDUSTRIES } from './extract/schema.js';
 import { isLlmConfigured } from './extract/llmClient.js';
@@ -204,11 +205,11 @@ app.post('/api/report', async (req, res) => {
   const report = buildReport(profile, notices, today(), windowDays, resolverFor(subscriber));
   // 결제가 없는 시연 단계라 요청의 plan 값을 그대로 믿는다. 결제를 붙이면 구독자의 플랜으로 바꾼다.
   const visible = req.body.plan === 'paid' ? report : redactForFreePlan(report);
-  if (req.body.view === 'summary') return res.json(withoutItems(visible));
-
   // 담은 공고는 사용자가 직접 고른 것이라 조회 기간이나 플랜과 무관하게 전부 보여준다.
   const tracked = subscriber.tracked ?? {};
   const items = trackedItems(profile, notices, tracked, today(), resolverFor(subscriber));
+  if (req.body.view === 'summary') return res.json({ ...withoutItems(visible), deadlines: deadlineEntries(report, items) });
+
   res.json({
     ...visible,
     tracked: { count: items.length, items },

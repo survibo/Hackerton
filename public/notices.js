@@ -57,7 +57,9 @@ const deadlineLabel = (item) =>
 
 function checkChips(checks) {
   // 충족한 조건을 줄줄이 늘어놓지 않는다. 걸리는 조건만 보여주고, 없으면 한마디로 끝낸다.
-  const open = checks.filter((check) => check.verdict !== '충족');
+  // 추가 조건은 바로 아래 상자에서 하나씩 확인하므로 칩으로 또 말하지 않는다.
+  const open = checks.filter((check) => check.verdict !== '충족' && !check.requirements?.length);
+  if (!open.length && checks.some((check) => check.verdict !== '충족')) return '';
   if (!open.length) return `<span class="inline-block rounded-full px-2 py-0.5 text-[11px] font-medium ${VERDICT_STYLE.충족}">조건 충족</span>`;
   return open.map((check) =>
     `<span class="inline-block rounded-full px-2 py-0.5 text-[11px] font-medium ${VERDICT_STYLE[check.verdict]}" title="${escapeHtml(check.reason)}">${escapeHtml(check.name)} ${escapeHtml(check.verdict)}</span>`).join(' ');
@@ -105,7 +107,7 @@ function noticeRow(item, index) {
           ${escapeHtml(notice.org ?? notice.source)}
         </p>
         ${gapLine(item)}
-        <div class="mt-2 flex flex-wrap gap-1">${checkChips(item.checks)}</div>
+        <div class="mt-2 flex flex-wrap gap-1 empty:hidden">${checkChips(item.checks)}</div>
         ${requirementRows(item)}
         <div class="mt-3 flex flex-wrap items-center gap-2">
           ${!isClosed(item) ? `<a href="${escapeHtml(notice.url)}" target="_blank" rel="noopener" class="rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-xs font-bold px-3 py-2">신청하기 →</a>` : ''}
@@ -147,14 +149,15 @@ function requirementRows(item) {
   const button = (requirement, met, label) => {
     const tone = requirement.met !== met ? 'bg-white text-slate-600 border-slate-300 hover:border-slate-500'
       : met ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-700 text-white border-slate-700';
-    return `<button data-answer="${met}" aria-pressed="${requirement.met === met}" class="rounded-md border px-2 py-0.5 font-semibold ${tone}">${label}</button>`;
+    return `<button data-answer="${met}" aria-pressed="${requirement.met === met}" class="rounded-md border px-2.5 py-1 font-semibold whitespace-nowrap ${tone}">${label}</button>`;
   };
-  return `<ul class="mt-2 space-y-1 text-xs">${requirements.map((requirement) => `
-    <li class="flex flex-wrap items-center gap-1.5" data-notice="${escapeHtml(item.notice.id)}" data-requirement="${escapeHtml(requirement.text)}" data-met="${requirement.met}" data-by="${escapeHtml(requirement.by ?? '')}">
-      <span class="text-slate-700 mr-1">${escapeHtml(requirement.text)}</span>
-      ${button(requirement, true, '해당')}${button(requirement, false, '해당 없음')}
-      ${requirement.by ? `<span class="text-slate-400">${escapeHtml(requirement.by)}</span>` : ''}
-    </li>`).join('')}</ul>`;
+  return `<div class="mt-3 rounded-xl border border-amber-200 bg-amber-50/60 px-3 py-2">
+    <p class="text-[11px] font-bold text-amber-800">직접 확인할 조건</p>
+    <ul class="mt-1 divide-y divide-amber-100 text-xs">${requirements.map((requirement) => `
+    <li class="flex items-center gap-1.5 py-1.5" data-notice="${escapeHtml(item.notice.id)}" data-requirement="${escapeHtml(requirement.text)}" data-met="${requirement.met}" data-by="${escapeHtml(requirement.by ?? '')}">
+      <span class="min-w-0 flex-1 text-slate-800">${escapeHtml(requirement.text)}${requirement.by ? ` <span class="text-slate-400">· ${escapeHtml(requirement.by)}</span>` : ''}</span>
+      <span class="shrink-0 flex gap-1">${button(requirement, true, '해당')}${button(requirement, false, '해당 없음')}</span>
+    </li>`).join('')}</ul></div>`;
 }
 
 /** 계정 정보를 고치고 목록을 다시 판정받는다. 비회원이면 로그인 창을 연다. */

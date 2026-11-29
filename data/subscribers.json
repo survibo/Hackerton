@@ -21,19 +21,24 @@
   },
   "ntfyTopic": "jiwon-2e5b65cfd7",
   "joinedAt": "2026-11-29T05:38:05.186Z",
-  "lastVisitAt": "2026-11-29T05:44:32.655Z",
+  "lastVisitAt": "2026-11-29T05:47:49.695Z",
   "previousVisitAt": "2026-11-29T05:38:05.186Z",
   "answers": {
    "kstartup-177526": {},
    "kstartup-172777": {},
    "kstartup-179862": {
     "여성창업자대상여성창업대회": false
-   }
+   },
+   "bizinfo-PBLN_000000000127965": {}
   },
   "tracked": {
    "bizinfo-PBLN_000000000127965": {
     "status": "관심",
     "savedAt": "2026-11-29T05:42:45.170Z"
+   },
+   "kstartup-179803": {
+    "status": "관심",
+    "savedAt": "2026-11-29T05:47:45.290Z"
    }
   },
   "facts": {
@@ -56,6 +61,9 @@
     7
    ],
    "kstartup-179869": [
+    1
+   ],
+   "kstartup-179803": [
     1
    ]
   }

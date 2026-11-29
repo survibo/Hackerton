@@ -3,6 +3,7 @@
 
 const PROFILE_KEY = 'mg.profile';
 const PAID_KEY = 'mg.paid';
+const MEMBER_KEY = 'mg.member';
 const DEFAULT_WINDOW_DAYS = 365;
 
 // 저장소를 못 쓰는 환경(사생활 보호 모드 등)에서도 화면은 기본값으로 동작해야 한다.
@@ -14,13 +15,21 @@ function write(key, value) {
 }
 
 let token = null;
+let authState = null; // 마지막으로 받은 로그인 상태. 아직 확인 전이면 null
 const authListeners = [];
 document.addEventListener('auth:changed', (event) => {
   token = event.detail.token;
+  authState = event.detail;
+  // 회원 전용/비회원 전용 화면을 CSS로 가른다(.member-only, .guest-only). 다음 방문의 첫 그림을 위해 기억해 둔다.
+  document.documentElement.toggleAttribute('data-member', Boolean(token));
+  write(MEMBER_KEY, Boolean(token));
   for (const listener of authListeners) listener(event.detail);
 });
-/** 로그인 상태가 바뀔 때 다시 그려야 하는 페이지가 등록한다. */
-export const onAuthChange = (listener) => authListeners.push(listener);
+/** 로그인 상태가 바뀔 때 다시 그려야 하는 페이지가 등록한다. 등록 전에 이미 확인된 상태가 있으면 바로 알려준다. */
+export function onAuthChange(listener) {
+  authListeners.push(listener);
+  if (authState) listener(authState);
+}
 
 export const isSignedIn = () => Boolean(token);
 /** 로그인이 필요한 기능을 비회원이 눌렀을 때 로그인 창을 연다. */
@@ -48,14 +57,15 @@ export const setPaid = (value) => write(PAID_KEY, Boolean(value));
 // 같은 조건의 리포트는 잠깐 기억해 둔다. 페이지를 오갈 때마다 다시 받지 않아 화면이 바로 뜬다.
 const REPORT_KEY = 'mg.report';
 const REPORT_TTL_MS = 60_000;
+const reportSlot = () => `${REPORT_KEY}.${token ? 'user' : 'guest'}`;
 function recentReport(body) {
   try {
-    const saved = JSON.parse(sessionStorage.getItem(`${REPORT_KEY}.${token ? 'user' : 'guest'}`));
+    const saved = JSON.parse(sessionStorage.getItem(reportSlot()));
     return saved?.body === body && Date.now() - saved.at < REPORT_TTL_MS ? saved.report : null;
   } catch { return null; }
 }
-function rememberReport(body, report) {
-  try { sessionStorage.setItem(`${REPORT_KEY}.${token ? 'user' : 'guest'}`, JSON.stringify({ body, report, at: Date.now() })); } catch { /* 용량 초과면 기억하지 않는다 */ }
+function rememberReport(slot, body, report) {
+  try { sessionStorage.setItem(slot, JSON.stringify({ body, report, at: Date.now() })); } catch { /* 용량 초과면 기억하지 않는다 */ }
 }
 
 function forgetReports() {
@@ -85,6 +95,7 @@ export const answerRequirement = (noticeId, requirement, met) => put(`/api/me/an
 export async function fetchReport({ view = 'full' } = {}) {
   const profile = await loadProfile();
   const body = JSON.stringify({ ...profile, plan: isPaid() ? 'paid' : 'free', view });
+  const slot = reportSlot(); // 응답을 기다리는 사이 로그인 상태가 바뀌어도, 요청을 보낸 쪽 자리에 기억한다
   const cached = recentReport(body);
   if (cached) return { report: cached, profile };
   let response;
@@ -99,6 +110,6 @@ export async function fetchReport({ view = 'full' } = {}) {
   }
   if (!response.ok) throw new Error((await response.json()).error ?? '조회에 실패했습니다.');
   const report = await response.json();
-  rememberReport(body, report);
+  rememberReport(slot, body, report);
   return { report, profile };
 }
