@@ -22,6 +22,10 @@ document.addEventListener('auth:changed', (event) => {
 /** 로그인 상태가 바뀔 때 다시 그려야 하는 페이지가 등록한다. */
 export const onAuthChange = (listener) => authListeners.push(listener);
 
+export const isSignedIn = () => Boolean(token);
+/** 로그인이 필요한 기능을 비회원이 눌렀을 때 로그인 창을 연다. */
+export const openLogin = () => document.querySelector('#auth-open')?.click();
+
 /** 로그인했으면 토큰을 붙여 보낸다. 서버는 토큰으로 구독자를 구분한다. */
 export function api(path, options = {}) {
   const headers = { ...options.headers, ...(token ? { authorization: `Bearer ${token}` } : {}) };
@@ -53,6 +57,26 @@ function recentReport(body) {
 function rememberReport(body, report) {
   try { sessionStorage.setItem(`${REPORT_KEY}.${token ? 'user' : 'guest'}`, JSON.stringify({ body, report, at: Date.now() })); } catch { /* 용량 초과면 기억하지 않는다 */ }
 }
+
+function forgetReports() {
+  try { for (const who of ['user', 'guest']) sessionStorage.removeItem(`${REPORT_KEY}.${who}`); } catch { /* 기억해 둔 것이 없다 */ }
+}
+
+// ---------- 계정에 쌓이는 정보 (로그인 필요) ----------
+
+export const fetchMe = async () => (await api('/api/me')).json();
+
+/** 계정 정보를 고친다. 판정 결과가 달라지므로 기억해 둔 리포트를 버린다. */
+async function put(path, body) {
+  const response = await api(path, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  if (!response.ok) throw new Error((await response.json()).error ?? '저장하지 못했습니다.');
+  forgetReports();
+}
+export const saveFacts = (facts) => put('/api/me/facts', { facts });
+/** @param status 진행 상태. null이면 담은 것을 뺀다 */
+export const setTracked = (noticeId, status) => put(`/api/me/tracked/${encodeURIComponent(noticeId)}`, { status });
+/** @param met 해당 여부. null이면 확인을 되돌린다 */
+export const answerRequirement = (noticeId, requirement, met) => put(`/api/me/answers/${encodeURIComponent(noticeId)}`, { requirement, met });
 
 /**
  * @param view 'summary'면 공고 목록 없이 숫자만 받는다 (첫 화면용, 응답이 훨씬 작다).

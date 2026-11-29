@@ -6,8 +6,58 @@
    "region": "서울",
    "industry": "AI·SW",
    "yearsInBusiness": 2,
-   "ceoAge": 34
+   "ceoAge": 23
   },
   "ntfyTopic": "jiwon-62f26c7a4c"
+ },
+ "a298327b-e824-4608-8f88-57848b452679": {
+  "id": "a298327b-e824-4608-8f88-57848b452679",
+  "email": "survibo@gmail.com",
+  "profile": {
+   "region": "서울",
+   "industry": "AI·SW",
+   "yearsInBusiness": 2,
+   "ceoAge": 23
+  },
+  "ntfyTopic": "jiwon-2e5b65cfd7",
+  "joinedAt": "2026-11-29T05:38:05.186Z",
+  "lastVisitAt": "2026-11-29T05:44:32.655Z",
+  "previousVisitAt": "2026-11-29T05:38:05.186Z",
+  "answers": {
+   "kstartup-177526": {},
+   "kstartup-172777": {},
+   "kstartup-179862": {
+    "여성창업자대상여성창업대회": false
+   }
+  },
+  "tracked": {
+   "bizinfo-PBLN_000000000127965": {
+    "status": "관심",
+    "savedAt": "2026-11-29T05:42:45.170Z"
+   }
+  },
+  "facts": {
+   "soleCreative": false,
+   "restart": false,
+   "patentHolder": true,
+   "ventureCertified": true,
+   "exporter": true,
+   "invested": true,
+   "smallBusiness": false,
+   "womanCeo": true,
+   "corporation": true,
+   "sme": false,
+   "student": false,
+   "manufacturer": true,
+   "socialEnterprise": true
+  },
+  "reminded": {
+   "kstartup-179796": [
+    7
+   ],
+   "kstartup-179869": [
+    1
+   ]
+  }
  }
 }

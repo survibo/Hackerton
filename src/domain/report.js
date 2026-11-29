@@ -219,12 +219,15 @@ export function withoutItems(report) {
   return summary;
 }
 
-/** 무료 플랜용: 목록마다 앞의 몇 건만 판정 근거를 남기고, 나머지는 서버에서 지운다. */
+/**
+ * 무료 플랜용: 목록마다 앞의 몇 건만 판정 근거를 남기고, 나머지는 서버에서 지운다.
+ * 추가 조건 문장은 남긴다. 사용자가 직접 확인해 계정에 쌓아야 하는 정보라서 플랜과 무관하게 보여준다.
+ */
 export function redactForFreePlan(report, freeCount = FREE_DETAIL_COUNT) {
   const redactItem = (item, index) => (index < freeCount ? item : {
     ...item,
     locked: true,
-    checks: item.checks.map(({ name, verdict }) => ({ name, verdict, reason: null })),
+    checks: item.checks.map(({ name, verdict, requirements }) => ({ name, verdict, reason: null, ...(requirements ? { requirements } : {}) })),
     ...(item.gap ? { gap: { name: item.gap.name, reason: null } } : {}),
     notice: { ...item.notice, evidence: {} },
   });

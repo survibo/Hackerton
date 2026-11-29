@@ -3,6 +3,9 @@ import { guardByTitle } from '../src/extract/titleGuard.js';
 import assert from 'node:assert/strict';
 import { judge, stageOf, ageBandOf, VERDICT } from '../src/domain/eligibility.js';
 import { buildReport, programKey, redactForFreePlan } from '../src/domain/report.js';
+import { createRequirementResolver } from '../src/domain/requirements.js';
+import { dueReminders, TRACK_STATUS } from '../src/domain/tracking.js';
+import { isTrustworthyRule } from '../src/extract/requirementStructurer.js';
 
 const junho = { region: '서울', yearsInBusiness: 2, industry: 'AI·SW', ceoAge: 34 };
 
@@ -161,4 +164,45 @@ test('제목 검사: 제목이 대상을 좁히는데 조건이 열려 있으면
   assert.deepEqual(notice('2026년 창업기업 상시 모집 공고', {}).regions, ['전국']); // "상시"는 지명이 아니다
   assert.deepEqual(notice('부산시 창업 지원', { regions: ['부산'] }).regions, ['부산']); // 이미 좁혀져 있으면 그대로
   assert.deepEqual(notice('청년 창업 지원', { ageBands: ['만 20세 이상 ~ 만 39세 이하'] }).ageBands, ['만 20세 이상 ~ 만 39세 이하']);
+});
+
+// ---------- 계정에 쌓이는 정보: 추가 조건 해소, 담은 공고 ----------
+
+const OPEN_CONDITIONS = { forStartups: true, regions: ['전국'], stages: ['3년미만'], ageBands: ['만 20세 이상 ~ 만 39세 이하'], industries: ['전체'] };
+const MEMBER = { region: '서울', yearsInBusiness: 2, industry: 'AI·SW', ceoAge: 34 };
+
+test('추가 조건: 직접 확인한 결과와 회사 사실로 해소되고, 직접 확인이 우선한다', () => {
+  const conditions = { ...OPEN_CONDITIONS, extraRequirements: ['소상공인', '일본어 발표 가능'] };
+  const rules = { 소상공인: { fact: 'smallBusiness', expect: true } };
+  const extra = (known) => judge(MEMBER, conditions, createRequirementResolver({ rules, ...known }));
+
+  assert.equal(judge(MEMBER, conditions).verdict, VERDICT.UNKNOWN);
+  assert.equal(extra({ facts: { smallBusiness: true } }).verdict, VERDICT.UNKNOWN); // 하나가 남았다
+  assert.equal(extra({ facts: { smallBusiness: false } }).verdict, VERDICT.FAIL);
+  assert.equal(extra({ facts: { smallBusiness: true }, answers: { 일본어발표가능: true } }).verdict, VERDICT.PASS);
+  assert.equal(extra({ facts: { smallBusiness: false }, answers: { 소상공인: true, 일본어발표가능: true } }).verdict, VERDICT.PASS);
+});
+
+test('문장 연결 규칙: 수치 기준, 복합 조건, 의향이 섞인 문장은 받아들이지 않는다', () => {
+  assert.equal(isTrustworthyRule('소상공인', { fact: 'smallBusiness', expect: true }), true);
+  assert.equal(isTrustworthyRule('투자 유치 이력 없음', { fact: 'invested', expect: false }), true);
+  assert.equal(isTrustworthyRule('투자 유치 이력 없음', { fact: 'invested', expect: true }), false);
+  assert.equal(isTrustworthyRule('투자 유치 희망', { fact: 'invested', expect: true }), false);
+  assert.equal(isTrustworthyRule('2025년 매출액 1억원 이하 소상공인', { fact: 'smallBusiness', expect: true }), false);
+  assert.equal(isTrustworthyRule('공무원 5급 이상 경력', { fact: 'sme', expect: true }), false);
+  assert.equal(isTrustworthyRule('1인 창조기업', { fact: 'soleCreative', expect: true }), true);
+});
+
+test('재알림: 관심으로 담은 접수 중 공고만, 단계마다 한 번씩', () => {
+  const notices = [
+    { id: 'far', applyEnd: '2026-06-30' }, { id: 'week', applyEnd: '2026-06-06' },
+    { id: 'tomorrow', applyEnd: '2026-06-02' }, { id: 'applied', applyEnd: '2026-06-02' }, { id: 'closed', applyEnd: '2026-05-30' },
+  ];
+  const watching = { status: TRACK_STATUS.WATCHING };
+  const tracked = { far: watching, week: watching, tomorrow: watching, closed: watching, applied: { status: TRACK_STATUS.APPLIED } };
+  const stages = (reminded) => dueReminders(tracked, reminded, notices, '2026-06-01').map(({ notice, stage }) => `${notice.id}:${stage}`);
+
+  assert.deepEqual(stages({}), ['week:7', 'tomorrow:1']);
+  assert.deepEqual(stages({ week: [7], tomorrow: [7] }), ['tomorrow:1']);
+  assert.deepEqual(stages({ week: [7], tomorrow: [7, 1] }), []);
 });
