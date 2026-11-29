@@ -165,6 +165,7 @@ app.put('/me', async (c) => {
   if (!subscriber) return loginRequired(c);
   const body = await bodyOf(c, meSchema);
   if (!body) return badRequest(c, '입력한 값을 확인해 주세요.');
+  if (body.notifyEmail && subscriber.plan !== 'paid') return c.json({ error: '이메일 알림은 유료 플랜에서 쓸 수 있습니다.' }, 403);
 
   await updateSubscriber(subscriber.userId, {
     ...(body.profile ? { profile: body.profile } : {}),

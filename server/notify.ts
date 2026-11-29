@@ -1,23 +1,57 @@
-// 알림 발송과 문구. 채널은 이메일(Resend)과 푸시(ntfy)다. 메일은 키가 없으면 보내지 않고 알림 내역만 쌓인다.
+// 알림 발송과 문구. 채널은 이메일(Gmail SMTP 또는 Resend)과 푸시(ntfy)다. 메일은 설정이 없으면 보내지 않고 알림 내역만 쌓인다.
+import nodemailer, { type Transporter } from 'nodemailer';
+import { APP_NAME } from '../shared/constants.js';
 import { formatKrw } from '../shared/money.js';
 import type { Notice } from '../shared/types.js';
 import { daysBetween } from './domain/report.js';
 
 const appUrl = () => process.env.APP_URL || 'http://localhost:5173';
 
-/** @returns 실제로 보냈으면 true */
-export async function sendEmail(to: string, subject: string, lines: string[]): Promise<boolean> {
-  const { RESEND_API_KEY: apiKey, MAIL_FROM: from } = process.env;
-  if (!apiKey || !from) return false;
-  try {
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      signal: AbortSignal.timeout(10_000),
-      headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({ from, to, subject, text: [...lines, '', `알림 설정: ${appUrl()}/settings`].join('\n') }),
+let smtp: Transporter | null = null;
+let warnedNoMailer = false;
+
+/** 메일 계정(네이버·다음·Gmail 등)의 SMTP로 보낸다. 서버는 SMTP_HOST, 포트는 SMTP_PORT(기본 465). */
+async function sendWithSmtp(host: string, user: string, password: string, to: string, subject: string, text: string): Promise<boolean> {
+  if (!smtp) {
+    const port = Number(process.env.SMTP_PORT) || 465;
+    smtp = nodemailer.createTransport({
+      host,
+      port,
+      secure: port === 465, // 587은 STARTTLS
+      auth: { user, pass: password.replace(/\s+/g, '') }, // 앱 비밀번호를 띄어 보여 주는 곳이 있다
+      connectionTimeout: 10_000,
+      socketTimeout: 10_000,
     });
-    if (!response.ok) console.error(`메일 발송 실패 ${response.status}: ${(await response.text()).slice(0, 200)}`);
-    return response.ok;
+  }
+  // 네이버·다음은 로그인한 계정과 다른 주소로 보내면 거절하므로, 보내는 주소는 계정 주소다.
+  await smtp.sendMail({ from: { name: APP_NAME, address: user }, to, subject, text });
+  return true;
+}
+
+async function sendWithResend(apiKey: string, from: string, to: string, subject: string, text: string): Promise<boolean> {
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    signal: AbortSignal.timeout(10_000),
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}` },
+    body: JSON.stringify({ from, to, subject, text }),
+  });
+  if (!response.ok) console.error(`메일 발송 실패 ${response.status}: ${(await response.text()).slice(0, 200)}`);
+  return response.ok;
+}
+
+/**
+ * SMTP_HOST·SMTP_USER·SMTP_PASSWORD가 있으면 그 메일 계정으로, 없고 RESEND_API_KEY·MAIL_FROM이 있으면 Resend로 보낸다.
+ * @returns 실제로 보냈으면 true
+ */
+export async function sendEmail(to: string, subject: string, lines: string[]): Promise<boolean> {
+  const { SMTP_HOST, SMTP_USER, SMTP_PASSWORD, RESEND_API_KEY, MAIL_FROM } = process.env;
+  const text = [...lines, '', `알림 설정: ${appUrl()}/settings`].join('\n');
+  try {
+    if (SMTP_HOST && SMTP_USER && SMTP_PASSWORD) return await sendWithSmtp(SMTP_HOST, SMTP_USER, SMTP_PASSWORD, to, subject, text);
+    if (RESEND_API_KEY && MAIL_FROM) return await sendWithResend(RESEND_API_KEY, MAIL_FROM, to, subject, text);
+    if (!warnedNoMailer) console.warn('메일 설정(SMTP_HOST·SMTP_USER·SMTP_PASSWORD)이 없어 메일을 보내지 않습니다.');
+    warnedNoMailer = true;
+    return false;
   } catch (error) {
     console.error('메일 발송 실패:', error);
     return false;

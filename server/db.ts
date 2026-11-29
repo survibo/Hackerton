@@ -158,6 +158,10 @@ export async function revokePaidOrder(merchantUid: string): Promise<number> {
 }
 
 /** 회사 정보를 입력한 모든 사용자. 새 공고가 뜨면 이 사람들마다 따로 판정한다. */
+/** 이메일 알림은 유료 플랜 전용이다. 유료이고 메일 알림을 켠 계정이면 받을 주소, 아니면 null */
+export const emailRecipient = (subscriber: Subscriber): string | null =>
+  (subscriber.plan === 'paid' && subscriber.notifyEmail ? subscriber.email : null);
+
 export async function listSubscribers(): Promise<Subscriber[]> {
   const rows = unwrap(await db().from('profiles').select('*').not('profile', 'is', null));
   return rows!.map(toSubscriber);

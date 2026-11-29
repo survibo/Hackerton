@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { APP_NAME, VERDICT } from '../shared/constants.js';
 import type { Notice } from '../shared/types.js';
 import {
-  knownNoticeIds, listSubscribers, loadAllWatching, loadNotices, loadRules, loadSourceStates, markReminded,
+  emailRecipient, knownNoticeIds, listSubscribers, loadAllWatching, loadNotices, loadRules, loadSourceStates, markReminded,
   saveAlerts, saveNotices, saveSourceState, type NewAlert, type SourceState,
 } from './db.js';
 import { judge } from './domain/eligibility.js';
@@ -30,7 +30,7 @@ export const today = () => new Date(Date.now() + 9 * 3_600_000).toISOString().sl
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /**
- * 새 공고를 사용자마다 따로 판정해서 알림 내역에 남기고, 모든 조건을 충족한 사람에게만 메일과 푸시를 보낸다.
+ * 새 공고를 사용자마다 따로 판정해서 알림 내역에 남기고, 모든 조건을 충족한 사람에게만 메일(유료 플랜)과 푸시를 보낸다.
  * 미충족인 사람에게는 아무것도 남기지 않는다.
  * @param silent 기존 글을 처음 수집할 때처럼, 내역에는 남기되 메일은 보내지 않는다
  */
@@ -46,9 +46,10 @@ export async function publishNotice(notice: Notice, { silent }: { silent: boolea
 
     const headline = [`자격 ${verdict}`, describeDeadline(notice.applyEnd, asOf), describeAmount(notice)].filter(Boolean).join(' · ');
     const shouldSend = !silent && verdict === VERDICT.PASS;
+    const mailTo = emailRecipient(subscriber);
     const [notified] = await Promise.all([
-      shouldSend && subscriber.notifyEmail && subscriber.email
-        ? sendEmail(subscriber.email, `[${APP_NAME}] ${headline}`, [notice.title, `출처: ${notice.source}`, notice.url, '', DISCLAIMER])
+      shouldSend && mailTo
+        ? sendEmail(mailTo, `[${APP_NAME}] ${headline}`, [notice.title, `출처: ${notice.source}`, notice.url, '', DISCLAIMER])
         : false,
       shouldSend && subscriber.ntfyTopic ? sendPush(subscriber.ntfyTopic, headline, notice.title, notice.url) : false,
     ]);
@@ -154,7 +155,7 @@ export async function watchBoards(): Promise<{ checked: string[]; added: number 
   return { checked: due.map((target) => target.id), added: added.reduce((sum, count) => sum + count, 0) };
 }
 
-/** 담아 두고 아직 신청하지 않은 공고의 마감 7일 전, 1일 전에 메일과 푸시를 보낸다. 같은 단계는 한 번만 보낸다. */
+/** 담아 두고 아직 신청하지 않은 공고의 마감 7일 전, 1일 전에 메일(유료 플랜)과 푸시를 보낸다. 같은 단계는 한 번만 보낸다. */
 export async function sendReminders(): Promise<{ sent: number }> {
   const [notices, watching, subscribers] = await Promise.all([loadNotices(), loadAllWatching(), listSubscribers()]);
   const asOf = today();
@@ -162,7 +163,7 @@ export async function sendReminders(): Promise<{ sent: number }> {
 
   for (const subscriber of subscribers) {
     const tracked = watching.get(subscriber.userId);
-    const mailTo = subscriber.notifyEmail ? subscriber.email : null;
+    const mailTo = emailRecipient(subscriber);
     const topic = subscriber.ntfyTopic;
     if (!tracked || (!mailTo && !topic)) continue;
     for (const { notice, daysLeft, stage } of dueReminders(tracked, notices, asOf)) {

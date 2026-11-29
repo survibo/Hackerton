@@ -45,7 +45,7 @@ export function AuthDialog() {
 
   return (
     <Modal title={mode === 'signIn' ? '로그인' : '회원가입'} onClose={closeAuth}>
-      <p className="mb-5 text-sm leading-relaxed text-muted">내 조건과 저장한 공고를 계정에 보관하고, 자격이 되는 새 공고를 메일로 받습니다.</p>
+      <p className="mb-5 text-sm leading-relaxed text-muted">내 조건과 저장한 공고를 계정에 보관하고, 자격이 되는 새 공고를 알림으로 받습니다.</p>
       <Segmented label="로그인 또는 회원가입" full options={MODES} value={mode}
         onChange={(next) => { setMode(next); setError(null); setNotice(null); }} />
       <form onSubmit={submit} className="mt-5 space-y-4">

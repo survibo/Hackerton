@@ -66,9 +66,11 @@ export function Alerts() {
       {me.data && (
         <p className="card flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 text-sm">
           <span className="flex items-center gap-2 text-body">
-            <Mail className="size-4 text-faint" /> 이메일 알림 <strong className={me.data.notifyEmail ? 'text-brand-600' : 'text-muted'}>{me.data.notifyEmail ? '켜짐' : '꺼짐'}</strong>
+            <Mail className="size-4 text-faint" /> 이메일 알림 {me.data.plan === 'paid'
+              ? <strong className={me.data.notifyEmail ? 'text-brand-600' : 'text-muted'}>{me.data.notifyEmail ? '켜짐' : '꺼짐'}</strong>
+              : <strong className="text-muted">유료 플랜 전용</strong>}
           </span>
-          <Link to="/settings" className="link">설정</Link>
+          {me.data.plan === 'paid' ? <Link to="/settings" className="link">설정</Link> : <Link to="/pricing" className="link">유료 플랜 보기</Link>}
         </p>
       )}
 

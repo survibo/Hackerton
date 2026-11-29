@@ -1,4 +1,4 @@
-// 설정: 계정, 내 조건(회사 정보와 추가 조건), 이메일 알림.
+// 설정: 계정, 내 조건(회사 정보와 추가 조건), 이메일 알림(유료 플랜), 푸시 알림.
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Copy, ExternalLink } from 'lucide-react';
@@ -113,15 +113,19 @@ function PushSetting({ pushUrl }: { pushUrl: string | null }) {
   );
 }
 
-function NotifySwitch({ email, notifyEmail }: { email: string | null; notifyEmail: boolean }) {
+function NotifySwitch({ email, notifyEmail, paid }: { email: string | null; notifyEmail: boolean; paid: boolean }) {
   const update = useUpdateMe();
   return (
     <section className="card flex items-center justify-between gap-4 p-5 sm:p-6">
       <div>
-        <h2 className="text-[17px] font-bold">이메일 알림</h2>
-        <p className="mt-1 text-sm leading-relaxed text-muted">자격이 되는 새 공고와, 저장한 공고의 마감 7일 전·1일 전에 {email ?? '가입한 이메일'}로 알려드립니다.</p>
+        <h2 className="text-[17px] font-bold">이메일 알림 {!paid && <span className="ml-1 rounded-md bg-brand-50 px-2 py-1 align-middle text-xs font-semibold leading-none text-brand-700">유료</span>}</h2>
+        <p className="mt-1 text-sm leading-relaxed text-muted">
+          자격이 되는 새 공고와, 저장한 공고의 마감 7일 전·1일 전에 {email ?? '가입한 이메일'}로 알려드립니다.
+          {!paid && <> 유료 플랜에서 쓸 수 있습니다. <Link to="/pricing" className="link">유료 플랜 보기</Link></>}
+        </p>
       </div>
-      <Switch label="이메일 알림" on={notifyEmail} disabled={update.isPending} onChange={(on) => update.mutate({ notifyEmail: on })} />
+      <Switch label="이메일 알림" on={paid && notifyEmail} disabled={!paid || update.isPending}
+        onChange={(on) => update.mutate({ notifyEmail: on }, { onError: (error) => showToast(error instanceof Error ? error.message : '문제가 생겼습니다.') })} />
     </section>
   );
 }
@@ -140,7 +144,7 @@ export function Settings() {
       <Section title="추가 조건" description={FACTS_HINT}>
         <FactsEditor facts={facts} onChange={setFacts} />
       </Section>
-      {me.data && <NotifySwitch email={me.data.email} notifyEmail={me.data.notifyEmail} />}
+      {me.data && <NotifySwitch email={me.data.email} notifyEmail={me.data.notifyEmail} paid={me.data.plan === 'paid'} />}
       {me.data && <PushSetting pushUrl={me.data.pushUrl} />}
     </div>
   );

@@ -183,6 +183,7 @@ export interface MeResponse {
   profile: Profile | null;
   facts: Record<string, boolean>;
   plan: Plan;
+  /** 메일 알림 설정값. 실제 발송은 유료 플랜일 때만 한다. */
   notifyEmail: boolean;
   /** 푸시 알림(ntfy)을 켰으면 구독할 주소, 껐으면 null */
   pushUrl: string | null;
