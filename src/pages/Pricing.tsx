@@ -5,8 +5,8 @@ import { PageHeader } from '../components/ui.js';
 import { useAuth } from '../lib/auth.js';
 import { useMe } from '../lib/queries.js';
 
-// 그로블 결제 주소. 비어 있으면 결제 버튼을 잠근다.
-const CHECKOUT_URL: string | undefined = import.meta.env.VITE_GROBLE_URL;
+// 그로블 결제창 주소. VITE_GROBLE_URL로 바꿀 수 있고, 빈 값을 넣으면 결제 버튼을 잠근다.
+const CHECKOUT_URL: string = import.meta.env.VITE_GROBLE_URL ?? 'https://groble.im/payment/mKmcrA';
 const PRICE = '2,000원';
 
 const FREE = [
