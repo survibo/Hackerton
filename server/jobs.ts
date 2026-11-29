@@ -94,6 +94,8 @@ const shortHash = (text: string) => createHash('sha1').update(text).digest('hex'
  */
 async function checkBoard(target: BoardTarget, state: SourceState | undefined): Promise<number> {
   const posts = parseBoard(await fetchHtml(target.url), target);
+  // 글이 하나도 안 잡히면 본 것으로 기록하지 않는다. 빈 기준선이 남으면 다음에 기존 글이 전부 새 글로 잡힌다.
+  if (posts.length === 0) throw new Error('글 목록을 찾지 못했습니다 (페이지 구조가 바뀌었거나 접근이 막혔습니다)');
   const isFirstVisit = !state?.seenIds;
   const seen = new Set(state?.seenIds ?? []);
   const candidates = posts.filter((post) => !seen.has(post.id) && looksLikeSupportNotice(post.title));
