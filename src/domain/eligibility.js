@@ -65,8 +65,10 @@ function checkTarget(conditions) {
  * @param {{region: string, yearsInBusiness: number, industry: string, ceoAge: number}} profile
  * @param {{regions?: string[]|null, stages?: string[]|null, ageBands?: string[]|null,
  *          industries?: string[]|null, forStartups?: boolean|null}} conditions
+ * @param {(text: string) => {met: boolean|null, by: string|null}} [resolveRequirement]
+ *   추가 조건 문장 하나를 계정에 쌓인 정보로 해소한다 (requirements.js). 없으면 모두 "직접 확인"으로 남는다.
  */
-export function judge(profile, conditions) {
+export function judge(profile, conditions, resolveRequirement = () => UNRESOLVED) {
   const stage = stageOf(profile.yearsInBusiness);
   const ageBand = ageBandOf(profile.ceoAge);
 
@@ -80,20 +82,32 @@ export function judge(profile, conditions) {
       (pass) => `대상 연령: ${conditions.ageBands.join(', ')} / 대표: 만 ${profile.ceoAge}세${pass ? '' : ' (대상 아님)'}`),
     checkMembership('업종', conditions.industries, profile.industry,
       (pass) => `대상 업종: ${conditions.industries.join(', ')} / 우리 회사: ${profile.industry}${pass ? '' : ' (대상 아님)'}`),
-    checkExtraRequirements(conditions),
+    checkExtraRequirements(conditions, resolveRequirement),
   ].filter(Boolean);
 
   return { verdict: overallVerdict(checks), checks };
 }
 
-// 네 가지 항목으로 판정할 수 없는 조건(투자 유치 실적, 특정 대상 등)이 있으면 충족으로 세지 않는다.
-function checkExtraRequirements(conditions) {
+const UNRESOLVED = Object.freeze({ met: null, by: null });
+export const EXTRA_CHECK = '추가 조건';
+
+// 네 가지 항목으로 판정할 수 없는 조건(투자 유치 실적, 특정 대상 등)은 해소된 것만 센다.
+// 하나라도 해당 없음이면 미충족, 전부 해당이면 충족, 남은 것이 있으면 확인 필요.
+function checkExtraRequirements(conditions, resolve) {
   const extras = conditions.extraRequirements;
   if (extras === undefined) return null; // 추가 조건을 추출하지 않은 출처
-  if (extras === null) return { name: '추가 조건', verdict: VERDICT.UNKNOWN, reason: '추가 자격 조건이 있는지 확인하지 못함' };
-  return extras.length === 0
-    ? { name: '추가 조건', verdict: VERDICT.PASS, reason: '그 밖의 자격 조건 없음' }
-    : { name: '추가 조건', verdict: VERDICT.UNKNOWN, reason: `직접 확인 필요: ${extras.join(', ')}` };
+  if (extras === null) return { name: EXTRA_CHECK, verdict: VERDICT.UNKNOWN, reason: '추가 자격 조건이 있는지 확인하지 못함' };
+  if (extras.length === 0) return { name: EXTRA_CHECK, verdict: VERDICT.PASS, reason: '그 밖의 자격 조건 없음' };
+
+  const requirements = extras.map((text) => ({ text, ...resolve(text) }));
+  const listed = (met) => requirements.filter((requirement) => requirement.met === met).map((requirement) => requirement.text).join(', ');
+  if (requirements.some((requirement) => requirement.met === false)) {
+    return { name: EXTRA_CHECK, verdict: VERDICT.FAIL, reason: `해당 없음: ${listed(false)}`, requirements };
+  }
+  if (requirements.every((requirement) => requirement.met === true)) {
+    return { name: EXTRA_CHECK, verdict: VERDICT.PASS, reason: `확인 완료: ${listed(true)}`, requirements };
+  }
+  return { name: EXTRA_CHECK, verdict: VERDICT.UNKNOWN, reason: `직접 확인 필요: ${listed(null)}`, requirements };
 }
 
 function overallVerdict(checks) {

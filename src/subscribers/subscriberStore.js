@@ -22,13 +22,18 @@ export async function createSubscriberStore(path, guestDefaults) {
     /** 처음 보는 사용자는 개인 알림 주제를 만들어 등록한다. */
     async ensure(id, email) {
       if (!subscribers[id]) {
-        subscribers[id] = { id, email, profile: null, ntfyTopic: newTopic() };
+        subscribers[id] = { id, email, profile: null, ntfyTopic: newTopic(), joinedAt: new Date().toISOString() };
         await save();
       }
       return subscribers[id];
     },
-    async setProfile(id, profile) {
-      subscribers[id] = { ...subscribers[id], profile };
+    /**
+     * 구독자 한 명을 고친다. 계정에 쌓이는 값: profile, facts(회사 사실), answers(공고별 확인 결과),
+     * tracked(담은 공고), reminded(보낸 재알림), lastVisitAt·previousVisitAt.
+     * @param {(current: object) => object} change 현재 값을 받아 바꿀 항목만 돌려준다
+     */
+    async update(id, change) {
+      subscribers[id] = { ...subscribers[id], ...change(subscribers[id]) };
       await save();
       return subscribers[id];
     },

@@ -1,0 +1,362 @@
+{
+ "중소기업해당": {
+  "fact": "sme",
+  "expect": true
+ },
+ "대학(원)생": {
+  "fact": "student",
+  "expect": true
+ },
+ "1인창조기업": {
+  "fact": "soleCreative",
+  "expect": true
+ },
+ "기업의성장을고민하는여성CEO(여성임원포함)": {
+  "fact": "womanCeo",
+  "expect": true
+ },
+ "여성CEO(여성임원포함)": {
+  "fact": "womanCeo",
+  "expect": true
+ },
+ "중소벤처기업": {
+  "fact": "sme",
+  "expect": true
+ },
+ "여성": {
+  "fact": "womanCeo",
+  "expect": true
+ },
+ "소상공인대상사업인지확인": {
+  "fact": "smallBusiness",
+  "expect": true
+ },
+ "대학(원)생신분(학생창업)": {
+  "fact": "student",
+  "expect": true
+ },
+ "여성창업자": {
+  "fact": "womanCeo",
+  "expect": true
+ },
+ "여성벤처·스타트업대표": {
+  "fact": "womanCeo",
+  "expect": true
+ },
+ "여성대상사업인지확인": {
+  "fact": "womanCeo",
+  "expect": true
+ },
+ "법인사업자": {
+  "fact": "corporation",
+  "expect": true
+ },
+ "중소기업기본법상중소기업": {
+  "fact": "sme",
+  "expect": true
+ },
+ "타직장에재직중이지않는1인창조기업": {
+  "fact": "soleCreative",
+  "expect": true
+ },
+ "기관투자유치이력없음": {
+  "fact": "invested",
+  "expect": false
+ },
+ "벤처인증기업": {
+  "fact": "ventureCertified",
+  "expect": true
+ },
+ "여성기업확인서보유": {
+  "fact": "womanCeo",
+  "expect": true
+ },
+ "과거폐업이력보유": {
+  "fact": "restart",
+  "expect": true
+ },
+ "재창업자의경우기존사업폐업이력보유": {
+  "fact": "restart",
+  "expect": true
+ },
+ "소상공인": {
+  "fact": "smallBusiness",
+  "expect": true
+ },
+ "대학(원)생신분": {
+  "fact": "student",
+  "expect": true
+ },
+ "중소기업": {
+  "fact": "sme",
+  "expect": true
+ },
+ "벤처기업육성에관한특별법상벤처기업(벤처기업대상인경우)": {
+  "fact": "ventureCertified",
+  "expect": true
+ },
+ "벤처기업협회정회원사": {
+  "fact": "ventureCertified",
+  "expect": true
+ },
+ "기업가형소상공인": {
+  "fact": "smallBusiness",
+  "expect": true
+ },
+ "중소기업기본법상중·소기업": {
+  "fact": "sme",
+  "expect": true
+ },
+ "수출기업": {
+  "fact": "exporter",
+  "expect": true
+ },
+ "폐업이력보유(신청일이전)": {
+  "fact": "restart",
+  "expect": true
+ },
+ "충남내대학소속대학(원)생": {
+  "fact": "student",
+  "expect": true
+ },
+ "소상공인해당": {
+  "fact": "smallBusiness",
+  "expect": true
+ },
+ "소방장비·용품제조·공급업체": {
+  "fact": "manufacturer",
+  "expect": true
+ },
+ "투자유치최종집행(후속지원금대상)": {
+  "fact": "invested",
+  "expect": true
+ },
+ "소셜벤처기업": {
+  "fact": "socialEnterprise",
+  "expect": true
+ },
+ "중소기업(사업자등록증상제조업)": {
+  "fact": "manufacturer",
+  "expect": true
+ },
+ "여성(벤처)기업": {
+  "fact": "womanCeo",
+  "expect": true
+ },
+ "「중소기업창업지원법」에따른중소기업": {
+  "fact": "sme",
+  "expect": true
+ },
+ "신청일현재정상영업중인소상공인": {
+  "fact": "smallBusiness",
+  "expect": true
+ },
+ "벤처·이노비즈인증기업등(선택자격중하나로명시)": {
+  "fact": "ventureCertified",
+  "expect": true
+ },
+ "식약처등록화장품중소기업": {
+  "fact": "sme",
+  "expect": true
+ },
+ "기창업자는중소기업기본법상중소기업": {
+  "fact": "sme",
+  "expect": true
+ },
+ "중소기업확인서기준소상공인분류": {
+  "fact": "smallBusiness",
+  "expect": true
+ },
+ "중소·중견SW기업(법인)": {
+  "fact": "corporation",
+  "expect": true
+ },
+ "소상공인기본법에따른소상공인": {
+  "fact": "smallBusiness",
+  "expect": true
+ },
+ "지식재산권보유": {
+  "fact": "patentHolder",
+  "expect": true
+ },
+ "폐업이력보유": {
+  "fact": "restart",
+  "expect": true
+ },
+ "사회연대경제조직(예비)사회적기업·협동조합·자활기업·마을기업·청년마을·소셜벤처등에해당(소셜벤처는판별서류": {
+  "fact": "socialEnterprise",
+  "expect": true
+ },
+ "중소기업확인서발급중소기업": {
+  "fact": "sme",
+  "expect": true
+ },
+ "기술지주회사·신기술창업전문회사·창업투자회사·액셀러레이터등해당기관유형": {
+  "fact": "invested",
+  "expect": true
+ },
+ "중소기업기본법에의한중소기업": {
+  "fact": "sme",
+  "expect": true
+ },
+ "등록된특허권·실용신안권·디자인권보유": {
+  "fact": "patentHolder",
+  "expect": true
+ },
+ "중소기업확인서기준소상공인분류사업체": {
+  "fact": "smallBusiness",
+  "expect": true
+ },
+ "중소기업기본법에따른중소기업(법인)": {
+  "fact": "sme",
+  "expect": true
+ },
+ "벤처기업협회정회원사(비회원사는선정후회원가입필수)": {
+  "fact": "ventureCertified",
+  "expect": true
+ },
+ "소셜벤처기업판별결과통지서보유": {
+  "fact": "socialEnterprise",
+  "expect": true
+ },
+ "벤처기업인증취득": {
+  "fact": "ventureCertified",
+  "expect": true
+ },
+ "사회적경제기업((예비)사회적기업,마을기업,(사회적)협동조합,자활기업등)": {
+  "fact": "socialEnterprise",
+  "expect": true
+ },
+ "사회적경제기업((예비)사회적기업,마을기업,(사회적)협동조합,자활기업)일것": {
+  "fact": "socialEnterprise",
+  "expect": true
+ },
+ "소상공인투자실적,투자재원,소상공인보육등지원역량보유": {
+  "fact": "smallBusiness",
+  "expect": true
+ },
+ "중소기업기본법에의거한중소기업": {
+  "fact": "sme",
+  "expect": true
+ },
+ "중소기업확인서상'소상공인'으로기재된기업": {
+  "fact": "smallBusiness",
+  "expect": true
+ },
+ "여성대표자": {
+  "fact": "womanCeo",
+  "expect": true
+ },
+ "법인창업기업": {
+  "fact": "corporation",
+  "expect": true
+ },
+ "공고마감일까지법인설립완료": {
+  "fact": "corporation",
+  "expect": true
+ },
+ "대한민국여성": {
+  "fact": "womanCeo",
+  "expect": true
+ },
+ "투자유치이력없음(정부/민간지원금은무방)": {
+  "fact": "invested",
+  "expect": false
+ },
+ "신청일기준정상영업중인소상공인": {
+  "fact": "smallBusiness",
+  "expect": true
+ },
+ "창원시관내주사업장(본사,공장,연구소)보유법인기업": {
+  "fact": "corporation",
+  "expect": true
+ },
+ "해양수산분야중소기업": {
+  "fact": "sme",
+  "expect": true
+ },
+ "신청일현재정상영업중인관내소상공인": {
+  "fact": "smallBusiness",
+  "expect": true
+ },
+ "영농조합법인": {
+  "fact": "corporation",
+  "expect": true
+ },
+ "「중소기업기본법」상중소기업": {
+  "fact": "sme",
+  "expect": true
+ },
+ "공고일이전특별시내식품제조·가공업영업등록증취득": {
+  "fact": "manufacturer",
+  "expect": true
+ },
+ "사회적기업가육성사업졸업팀": {
+  "fact": "socialEnterprise",
+  "expect": true
+ },
+ "충북도내사업장을두고운영중인소상공인": {
+  "fact": "smallBusiness",
+  "expect": true
+ },
+ "종로구관내소상공인": {
+  "fact": "smallBusiness",
+  "expect": true
+ },
+ "여성농업인": {
+  "fact": "womanCeo",
+  "expect": true
+ },
+ "중소기업(소공인포함)": {
+  "fact": "sme",
+  "expect": true
+ },
+ "제조업포함한사업자등록": {
+  "fact": "manufacturer",
+  "expect": true
+ },
+ "중동수출경험보유": {
+  "fact": "exporter",
+  "expect": true
+ },
+ "밤관련상품제조·생산·가공경영체": {
+  "fact": "manufacturer",
+  "expect": true
+ },
+ "포항시관내사업장운영소상공인": {
+  "fact": "smallBusiness",
+  "expect": true
+ },
+ "재도전창업기업": {
+  "fact": "restart",
+  "expect": true
+ },
+ "홈플러스피해소상공인": {
+  "fact": "smallBusiness",
+  "expect": true
+ },
+ "영세소상공인": {
+  "fact": "smallBusiness",
+  "expect": true
+ },
+ "직접수출실적보유": {
+  "fact": "exporter",
+  "expect": true
+ },
+ "디지털전환이필요한소상공인": {
+  "fact": "smallBusiness",
+  "expect": true
+ },
+ "도내수출기업": {
+  "fact": "exporter",
+  "expect": true
+ },
+ "고용보험가입중소기업(우선지원대상기업)재직자": {
+  "fact": "sme",
+  "expect": true
+ },
+ "직무발명제도규정도입기업(중소기업)": {
+  "fact": "sme",
+  "expect": true
+ }
+}

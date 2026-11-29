@@ -26,15 +26,17 @@ function buildAlert(notice, judgement, today) {
 }
 
 /**
- * @param {{notifier: object, subscribers: {all: () => object[]}, getToday: () => string, logPath: string}} deps
+ * @param {{notifier: object, subscribers: {all: () => object[]}, getToday: () => string, logPath: string,
+ *          resolverFor?: (subscriber: object) => (noticeId: string) => Function}} deps
+ *   resolverFor: 구독자의 회사 사실과 확인 결과로 추가 조건을 해소한다. 없으면 추가 조건은 모두 확인 필요로 남는다.
  */
-export async function createAlertService({ notifier, subscribers, getToday, logPath }) {
+export async function createAlertService({ notifier, subscribers, getToday, logPath, resolverFor = () => () => undefined }) {
   const log = await readJson(logPath, []);
 
   /** 한 구독자에 대한 판정과 발송. 자격이 안 되는 공고는 휴대폰을 울리지 않는다. */
   async function evaluateFor(subscriber, notice, { silent }) {
     const today = getToday();
-    const judgement = notice.conditions ? judge(subscriber.profile, notice.conditions) : null;
+    const judgement = notice.conditions ? judge(subscriber.profile, notice.conditions, resolverFor(subscriber)(notice.id)) : null;
     const alert = buildAlert(notice, judgement, today);
     const shouldNotify = !silent && judgement?.verdict !== VERDICT.FAIL;
     return {

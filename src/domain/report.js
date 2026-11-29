@@ -1,5 +1,5 @@
 // 놓친 금액 리포트: 판정 결과를 "놓친 지원금(확정) / 조건부로 놓친 지원금 / 놓친 기회 / 신청 가능 / 확인 필요"로 나누고 금액을 집계한다.
-import { judge, VERDICT } from './eligibility.js';
+import { judge, VERDICT, EXTRA_CHECK } from './eligibility.js';
 import { SUPPORT_TYPE } from '../extract/schema.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -91,19 +91,19 @@ const byCashThenDeadline = (a, b) => isCashSupport(b.notice) - isCashSupport(a.n
 const byDeadlineAsc = (a, b) => a.daysLeft - b.daysLeft;
 const byDeadlineDesc = (a, b) => b.daysLeft - a.daysLeft;
 
-const EXTRA_CHECK = '추가 조건';
 /** 지역·업력·연령·업종은 모두 충족했고, 서류로 확인해야 하는 추가 조건만 남은 경우. */
 const onlyExtraConditionOpen = (judgement) =>
   judgement.checks.every((check) => check.verdict === VERDICT.PASS || check.name === EXTRA_CHECK);
 
-const NOT_ADJUSTABLE = '신청 대상'; // 창업기업 대상이 아닌 공고(주관기관 모집 등)는 조건 차이로 보지 않는다
+// 조건 차이로 보지 않는 미충족: 창업기업 대상이 아닌 공고(주관기관 모집 등), 사용자가 해당 없음으로 확인한 추가 조건.
+const NOT_ADJUSTABLE = ['신청 대상', EXTRA_CHECK];
 /**
  * 조건 하나 차이: 미충족이 정확히 하나이고 나머지 기본 조건은 모두 충족한 경우, 그 미충족 항목을 돌려준다.
  * 폭넓게 찾아보려는 사용자에게 "무엇이 달라서 안 됐는지"를 보여주기 위한 것이다.
  */
 function singleGapOf(judgement) {
   const failed = judgement.checks.filter((check) => check.verdict === VERDICT.FAIL);
-  if (failed.length !== 1 || failed[0].name === NOT_ADJUSTABLE) return null;
+  if (failed.length !== 1 || NOT_ADJUSTABLE.includes(failed[0].name)) return null;
   const othersClear = judgement.checks.every((check) =>
     check === failed[0] || check.verdict === VERDICT.PASS || check.name === EXTRA_CHECK);
   return othersClear ? { name: failed[0].name, reason: failed[0].reason } : null;
@@ -155,8 +155,9 @@ function monthlyOf(confirmed, conditional, asOf) {
  * @param notices 정규화된 공고 목록 (applyEnd: 'YYYY-MM-DD')
  * @param asOf 기준일 'YYYY-MM-DD'
  * @param windowDays 며칠 전에 마감된 공고까지 볼지
+ * @param resolverFor 공고 id → 추가 조건 해소 함수 (requirements.js). 로그인한 계정의 확인 결과와 회사 사실을 반영한다.
  */
-export function buildReport(profile, notices, asOf, windowDays = WINDOW_DAYS) {
+export function buildReport(profile, notices, asOf, windowDays = WINDOW_DAYS, resolverFor = () => undefined) {
   const missedFunding = []; // 자격 충족 + 마감 + 돈이 오가는 지원
   const missedConditional = []; // 기본 자격 충족 + 추가 조건만 미확인 + 마감 + 돈이 오가는 지원
   const missedOther = []; //   자격 충족 + 마감 + 교육·공간·행사 등
@@ -171,7 +172,7 @@ export function buildReport(profile, notices, asOf, windowDays = WINDOW_DAYS) {
     if (daysLeft < -windowDays) continue; // 기간보다 전에 마감된 공고는 범위 밖
     scanned += 1;
 
-    const judgement = judge(profileAtDeadline(profile, daysLeft), notice.conditions);
+    const judgement = judge(profileAtDeadline(profile, daysLeft), notice.conditions, resolverFor(notice.id));
     if (judgement.verdict === VERDICT.FAIL) {
       const gap = isCashSupport(notice) && singleGapOf(judgement);
       if (gap) nearMiss.push({ notice, daysLeft, ...judgement, gap });
@@ -190,7 +191,8 @@ export function buildReport(profile, notices, asOf, windowDays = WINDOW_DAYS) {
   const confirmed = collapseRounds(missedFunding).sort(byGrantThenAmount);
   const conditional = collapseRounds(missedConditional).sort(byGrantThenAmount);
   // 큰 숫자에는 확인할 추가 요건이 하나뿐인 공고만 더한다. 요건이 여럿이면 받을 가능성이 낮아 과장이 된다.
-  const plausible = conditional.filter((item) => (item.notice.conditions.extraRequirements?.length ?? 0) <= 1);
+  const openRequirements = (item) => item.checks.find((check) => check.name === EXTRA_CHECK)?.requirements?.filter((requirement) => requirement.met === null).length ?? 0;
+  const plausible = conditional.filter((item) => openRequirements(item) <= 1);
 
   return {
     asOf,

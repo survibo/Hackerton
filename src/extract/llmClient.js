@@ -20,10 +20,10 @@ function recordUsage(reported = {}) {
 }
 
 /**
- * @param {{system: string, user: string, toolName: string, inputSchema: object, timeoutMs?: number}} request
+ * @param {{system: string, user: string, toolName: string, inputSchema: object, timeoutMs?: number, maxTokens?: number}} request
  * @returns {Promise<object>} 스키마에 맞춘 도구 입력값
  */
-export async function extractStructured({ system, user, toolName, inputSchema, timeoutMs = 30_000 }) {
+export async function extractStructured({ system, user, toolName, inputSchema, timeoutMs = 30_000, maxTokens = 1024 }) {
   const { baseUrl, apiKey, model } = config();
   if (!apiKey) throw new Error('LLM API 키가 없습니다 (BAZE_API_KEY)');
 
@@ -37,7 +37,7 @@ export async function extractStructured({ system, user, toolName, inputSchema, t
     },
     body: JSON.stringify({
       model,
-      max_tokens: 1024,
+      max_tokens: maxTokens,
       // 도구 정의와 지시문은 호출마다 같다(약 2,400토큰). 캐시해 두면 그 부분의 입력 비용이 1/10이 된다.
       system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }],
       messages: [{ role: 'user', content: user }],
