@@ -1,5 +1,4 @@
 // HTTP API. 라우트는 요청을 확인하고 domain·db·jobs를 이어 붙이기만 한다.
-import { createHmac } from 'node:crypto';
 import { Hono, type Context } from 'hono';
 import { z } from 'zod';
 import { INDUSTRIES, REGIONS, TRACK_STATUS, TRACK_STATUSES, WINDOW_DAYS, WINDOW_OPTIONS } from '../shared/constants.js';
@@ -11,6 +10,7 @@ import {
 import { buildReport, daysBetween, redactForFreePlan, withoutItems, type ResolverFor } from './domain/report.js';
 import { createRequirementResolver, requirementKey, sanitizeFacts } from './domain/requirements.js';
 import { deadlineEntries, trackedItems, type Tracked } from './domain/tracking.js';
+import { parseEvent, verifySignature } from './groble.js';
 import { pollBizinfo, pollKstartup, sendReminders, today, watchBoards } from './jobs.js';
 import { BIZINFO } from './sources/bizinfo.js';
 import { BOARD_TARGETS } from './sources/boards.js';
@@ -165,22 +165,31 @@ app.put('/me', async (c) => {
   return c.json({ ok: true });
 });
 
-/**
- * 결제 후 돌아오는 주소에 붙는 값. 그로블 결제창의 "결제 후 이동" 주소에 넣어 둔다.
- * 구매자 모두가 같은 값을 보므로 결제 자체를 증명하지는 못한다 (주문 내역의 이메일과 대조해 걸러낸다).
- */
-export const paidToken = () =>
-  (process.env.CRON_SECRET ? createHmac('sha256', process.env.CRON_SECRET).update('paid-plan').digest('hex').slice(0, 24) : null);
+// 그로블 결제 웹훅. 결제창 주소에 ?ref=<계정 id>를 붙여 보내면 결제 결과에 그 값이 실려 돌아온다.
+// 2xx와 4xx는 그로블이 다시 보내지 않고, 5xx는 다시 보낸다.
+app.post('/webhooks/groble', async (c) => {
+  const secret = process.env.GROBLE_WEBHOOK_SECRET;
+  if (!secret) return c.json({ error: '웹훅 비밀 값이 설정되지 않았습니다.' }, 503);
 
-// 결제를 마치고 돌아온 계정을 유료 플랜으로 바꾼다.
-app.post('/me/activate', async (c) => {
-  const subscriber = await subscriberOf(c);
-  if (!subscriber) return loginRequired(c);
-  const body = await bodyOf(c, z.object({ token: z.string() }));
-  const expected = paidToken();
-  if (!body || !expected || body.token !== expected) return badRequest(c, '결제를 확인하지 못했습니다. 결제를 마친 뒤 돌아오는 화면에서 다시 시도해 주세요.');
-  await updateSubscriber(subscriber.userId, { plan: 'paid' });
-  return c.json({ ok: true });
+  const raw = Buffer.from(await c.req.arrayBuffer()).toString('utf8');
+  const signatures = [c.req.header('x-groble-signature'), c.req.header('x-groble-signature-previous')];
+  if (!verifySignature(secret, c.req.header('x-groble-timestamp'), raw, signatures)) return c.json({ error: '서명이 맞지 않습니다.' }, 401);
+
+  let body: unknown;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return badRequest(c, '본문을 읽지 못했습니다.');
+  }
+  const { type, userId } = parseEvent(body);
+  const plan = type === 'payment.completed' ? 'paid' : type === 'payment.refunded' ? 'free' : null;
+  if (!plan || !userId) {
+    console.warn('그로블 웹훅: 적용하지 않음', { type, hasReference: Boolean(userId), keys: Object.keys((body as object) ?? {}) });
+    return c.json({ ok: true, applied: false });
+  }
+  await updateSubscriber(userId, { plan });
+  console.log('그로블 웹훅: 플랜 변경', { type, plan });
+  return c.json({ ok: true, applied: true });
 });
 
 app.put('/me/tracked/:noticeId', async (c) => {

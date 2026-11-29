@@ -1,16 +1,17 @@
 import { Check } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { FREE_DETAIL_COUNT } from '../../shared/constants.js';
 import { PageHeader } from '../components/ui.js';
-import { api } from '../lib/api.js';
 import { useAuth } from '../lib/auth.js';
 import { useMe } from '../lib/queries.js';
 
 // 그로블 결제창 주소. VITE_GROBLE_URL로 바꿀 수 있고, 빈 값을 넣으면 결제 버튼을 잠근다.
 const CHECKOUT_URL: string = import.meta.env.VITE_GROBLE_URL ?? 'https://groble.im/payment/mKmcrA';
 const PRICE = '2,000원';
+const RETRY_MS = 2000;
+const MAX_TRIES = 15;
 
 const FREE = [
   '놓친 지원금 합계와 월별 추이',
@@ -55,53 +56,51 @@ export function Pricing() {
   const plan = me.data?.plan ?? 'free';
   const queryClient = useQueryClient();
   const [params, setParams] = useSearchParams();
-  const token = params.get('paid');
-  const [failure, setFailure] = useState<string | null>(null);
-  const [activated, setActivated] = useState(false);
+  const returned = params.has('paid');
+  const [tries, setTries] = useState(0);
 
-  // 결제를 마치고 돌아오면 로그인한 계정에 바로 유료 플랜을 적용한다.
-  const tried = useRef(false);
+  // 결제를 마치고 돌아오면, 그로블이 서버에 결제 결과를 알려 줄 때까지 잠깐 기다리며 다시 확인한다.
   useEffect(() => {
-    if (!token || !userId || tried.current) return;
-    tried.current = true;
-    api('/me/activate', { body: { token } })
-      .then(() => {
-        setActivated(true);
-        setParams({}, { replace: true });
-        return Promise.all([queryClient.invalidateQueries({ queryKey: ['me'] }), queryClient.invalidateQueries({ queryKey: ['report'] })]);
-      })
-      .catch((error: Error) => setFailure(error.message));
-  }, [token, userId, queryClient, setParams]);
+    if (!returned || !userId || plan === 'paid' || tries >= MAX_TRIES) return;
+    const timer = setTimeout(async () => {
+      await queryClient.invalidateQueries({ queryKey: ['me'] });
+      setTries(tries + 1);
+    }, RETRY_MS);
+    return () => clearTimeout(timer);
+  }, [returned, userId, plan, tries, queryClient]);
+  useEffect(() => {
+    if (returned && plan === 'paid') queryClient.invalidateQueries({ queryKey: ['report'] });
+  }, [returned, plan, queryClient]);
 
   const buy = plan === 'paid' ? <button className="btn-primary w-full" disabled>이용 중</button>
     : !CHECKOUT_URL ? <button className="btn-primary w-full" disabled>결제 준비 중</button>
     : enabled && !userId ? <button className="btn-primary w-full" onClick={openAuth}>로그인하고 결제하기</button>
-    : <a className="btn-primary w-full" href={CHECKOUT_URL} target="_blank" rel="noreferrer">{PRICE} 결제하기</a>;
+    : !userId ? <button className="btn-primary w-full" disabled>로그인이 필요합니다</button>
+    // 누가 결제했는지 알 수 있게 계정 id를 참조값으로 붙인다. 결제 결과에 이 값이 실려 돌아온다.
+    : <a className="btn-primary w-full" href={`${CHECKOUT_URL}?ref=${userId}`}>{PRICE} 결제하기</a>;
 
   return (
     <div className="mx-auto max-w-3xl">
       <PageHeader title="요금" description="놓친 금액과 판정 결과는 무료로 볼 수 있습니다. 유료 플랜은 모든 공고의 판정 근거를 보여드립니다." />
-      {activated && (
+      {returned && userId && (plan === 'paid' ? (
         <p className="mb-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900" role="status">
           결제해 주셔서 감사합니다. {email && <strong className="font-semibold">{email}</strong>} 계정에 유료 플랜을 적용했습니다.
         </p>
-      )}
-      {token && !userId && enabled && (
+      ) : tries < MAX_TRIES ? (
+        <p className="mb-4 rounded-xl bg-brand-50 px-4 py-3 text-sm text-brand-900" role="status">결제를 확인하는 중입니다…</p>
+      ) : (
         <p className="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900" role="status">
-          결제해 주셔서 감사합니다. <button className="font-semibold underline" onClick={openAuth}>로그인</button>하면 그 계정에 유료 플랜을 바로 적용합니다.
+          아직 결제가 확인되지 않았습니다. 결제를 마쳤다면 잠시 뒤 <button className="font-semibold underline" onClick={() => { setParams({ paid: '1' }, { replace: true }); setTries(0); }}>다시 확인</button>해 주세요.
         </p>
-      )}
-      {failure && <p className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">{failure}</p>}
+      ))}
       <div className="grid gap-4 sm:grid-cols-2">
         <PlanCard name="무료" price="0원" note="가입 없이도 바로 계산" features={FREE} current={plan === 'free'}
           action={<Link to="/" className="btn-ghost w-full">무료로 시작하기</Link>} />
         <PlanCard name="유료" price={PRICE} note="한 번 결제하면 계속 이용" features={PAID} current={plan === 'paid'} highlighted action={buy} />
       </div>
       <p className="mt-3 text-xs text-muted">
-        결제는 그로블에서 진행되고, 결제를 마치면 이 화면으로 돌아와 로그인한 계정에 바로 적용됩니다. 결제할 때 가입한 이메일{email ? <> (<span className="font-medium text-ink">{email}</span>)</> : ''}을 적어 주세요.
+        결제는 그로블에서 진행되고, 결제가 확인되면 로그인한 계정{email ? <> (<span className="font-medium text-ink">{email}</span>)</> : ''}에 바로 적용됩니다.
       </p>
-      <div>
-      </div>
       <p className="mt-6 text-xs leading-relaxed text-muted">
         자격 판정은 참고용입니다. 공고의 조건과 금액은 자동으로 추출하므로 틀릴 수 있으며, 신청 전에는 반드시 공고 원문을 확인해 주세요.
       </p>

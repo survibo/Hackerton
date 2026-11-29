@@ -171,3 +171,20 @@ test('재알림: 관심으로 담은 접수 중 공고만, 단계마다 한 번�
   expect(stages({ week: [7], tomorrow: [7] })).toEqual(['tomorrow:1']);
   expect(stages({ week: [7], tomorrow: [7, 1] })).toEqual([]);
 });
+
+test('그로블 웹훅: 서명과 시각이 맞아야 받고, 참조값에서 계정 id를 꺼낸다', async () => {
+  const { createHmac } = await import('node:crypto');
+  const { parseEvent, verifySignature } = await import('../server/groble.js');
+  const now = Date.parse('2026-11-29T00:00:00Z');
+  const timestamp = String(now / 1000);
+  const raw = '{"type":"payment.completed","data":{"sellerReference":"3f2b8c1e-1111-4222-8333-444455556666"}}';
+  const signature = createHmac('sha256', 'secret').update(`${timestamp}.${raw}`).digest('hex');
+
+  expect(verifySignature('secret', timestamp, raw, [signature], now)).toBe(true);
+  expect(verifySignature('secret', timestamp, raw, [undefined, signature], now)).toBe(true); // 이전 비밀 값의 서명
+  expect(verifySignature('other', timestamp, raw, [signature], now)).toBe(false);
+  expect(verifySignature('secret', timestamp, `${raw} `, [signature], now)).toBe(false);
+  expect(verifySignature('secret', timestamp, raw, [signature], now + 6 * 60_000)).toBe(false);
+  expect(parseEvent(JSON.parse(raw))).toEqual({ type: 'payment.completed', userId: '3f2b8c1e-1111-4222-8333-444455556666' });
+  expect(parseEvent({ type: 'payment.completed', sellerReference: 'not-an-id' }).userId).toBeNull();
+});
