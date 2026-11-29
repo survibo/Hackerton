@@ -1,7 +1,7 @@
 // 주기 작업: 새 공고 확인(K-Startup, 기업마당, 기관 게시판), 사용자별 판정과 알림, 담은 공고의 마감 전 재알림.
 // 서버리스 함수의 실행 시간 안에 끝나도록 한 번에 처리하는 양에 상한을 둔다. 남은 것은 다음 실행에서 이어진다.
 import { createHash } from 'node:crypto';
-import { VERDICT } from '../shared/constants.js';
+import { APP_NAME, VERDICT } from '../shared/constants.js';
 import type { Notice } from '../shared/types.js';
 import {
   knownNoticeIds, listSubscribers, loadAllWatching, loadNotices, loadRules, loadSourceStates, markReminded,
@@ -48,7 +48,7 @@ export async function publishNotice(notice: Notice, { silent }: { silent: boolea
     const shouldSend = !silent && verdict === VERDICT.PASS;
     const [notified] = await Promise.all([
       shouldSend && subscriber.notifyEmail && subscriber.email
-        ? sendEmail(subscriber.email, `[놓친 지원금 찾기] ${headline}`, [notice.title, `출처: ${notice.source}`, notice.url, '', DISCLAIMER])
+        ? sendEmail(subscriber.email, `[${APP_NAME}] ${headline}`, [notice.title, `출처: ${notice.source}`, notice.url, '', DISCLAIMER])
         : false,
       shouldSend && subscriber.ntfyTopic ? sendPush(subscriber.ntfyTopic, headline, notice.title, notice.url) : false,
     ]);
@@ -168,7 +168,7 @@ export async function sendReminders(): Promise<{ sent: number }> {
     for (const { notice, daysLeft, stage } of dueReminders(tracked, notices, asOf)) {
       const subject = ['담아 둔 공고', daysLeft === 0 ? '오늘 마감' : `마감 D-${daysLeft}`, describeAmount(notice)].filter(Boolean).join(' · ');
       const results = await Promise.all([
-        mailTo ? sendEmail(mailTo, `[놓친 지원금 찾기] ${subject}`, [notice.title, notice.url, '', '아직 신청 완료로 표시하지 않았습니다.']) : false,
+        mailTo ? sendEmail(mailTo, `[${APP_NAME}] ${subject}`, [notice.title, notice.url, '', '아직 신청 완료로 표시하지 않았습니다.']) : false,
         topic ? sendPush(topic, subject, notice.title, notice.url) : false,
       ]);
       if (!results.some(Boolean)) continue; // 어느 쪽으로도 못 보냈으면 다음 실행에서 다시 시도한다

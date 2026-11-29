@@ -2,7 +2,7 @@
 import { randomBytes } from 'node:crypto';
 import { Hono, type Context } from 'hono';
 import { z } from 'zod';
-import { INDUSTRIES, REGIONS, TRACK_STATUS, TRACK_STATUSES, WINDOW_DAYS, WINDOW_OPTIONS } from '../shared/constants.js';
+import { APP_NAME, INDUSTRIES, REGIONS, TRACK_STATUS, TRACK_STATUSES, WINDOW_DAYS, WINDOW_OPTIONS } from '../shared/constants.js';
 import type { AlertsResponse, MeResponse, MetaResponse, ReportResponse } from '../shared/types.js';
 import {
   countAlertsSince, countNotices, db, ensureSubscriber, listAlerts, listSourceStatus, loadAnswers, loadNotices, loadRules,
@@ -178,7 +178,7 @@ app.post('/me/push-test', async (c) => {
   const subscriber = await subscriberOf(c);
   if (!subscriber) return loginRequired(c);
   if (!subscriber.ntfyTopic) return badRequest(c, '푸시 알림을 먼저 켜 주세요.');
-  const sent = await sendPush(subscriber.ntfyTopic, '놓친 지원금 찾기', '푸시 알림이 연결됐습니다. 자격이 되는 새 공고와 저장한 공고의 마감을 여기로 알려드립니다.', process.env.APP_URL);
+  const sent = await sendPush(subscriber.ntfyTopic, APP_NAME, '푸시 알림이 연결됐습니다. 자격이 되는 새 공고와 저장한 공고의 마감을 여기로 알려드립니다.', process.env.APP_URL);
   return sent ? c.json({ ok: true }) : c.json({ error: '알림을 보내지 못했습니다. 잠시 뒤 다시 시도해 주세요.' }, 502);
 });
 

@@ -1,4 +1,6 @@
-import { Link, NavLink, Outlet } from 'react-router';
+import { useEffect } from 'react';
+import { Link, NavLink, Outlet, useLocation } from 'react-router';
+import { APP_NAME } from '../../shared/constants.js';
 import { Bell, Bookmark, FileText, House, Settings } from 'lucide-react';
 import { useAuth } from '../lib/auth.js';
 import { useMe } from '../lib/queries.js';
@@ -12,19 +14,37 @@ const NAV = [
   { to: '/alerts', label: '알림', Icon: Bell },
 ];
 const SETTINGS = { to: '/settings', label: '설정', Icon: Settings };
+const HOME_TITLE = `${APP_NAME} — 자격 되는 지원금, 놓치기 전에`;
+const PAGE_TITLES: Record<string, string> = { '/notices': '공고', '/my': '내 공고', '/alerts': '알림', '/settings': '설정', '/pricing': '요금' };
+
+/** 서비스 마크. public/favicon.svg와 같은 모양이다. */
+function Logo({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 64 64" className={className} aria-hidden>
+      <rect width="64" height="64" rx="14" fill="#16306b" />
+      <path d="M17 27v6a15 15 0 0 0 30 0v-6" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" />
+      <circle cx="32" cy="22" r="7" fill="#8fb3ff" />
+    </svg>
+  );
+}
 
 export function Layout() {
   const { enabled, loading, email, openAuth } = useAuth();
   const newAlerts = useMe().data?.activity.newAlerts ?? 0;
   const badge = (to: string) => to === '/alerts' && newAlerts > 0;
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const page = PAGE_TITLES[pathname];
+    document.title = page ? `${page} · ${APP_NAME}` : HOME_TITLE;
+  }, [pathname]);
 
   return (
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-40 bg-surface/85 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-4xl items-center gap-6 px-4">
           <Link to="/" className="flex items-center gap-2 text-[17px] font-bold tracking-tight">
-            <span className="grid size-7 place-items-center rounded-lg bg-brand-600 text-sm text-white">₩</span>
-            놓친 지원금
+            <Logo className="size-7" />
+            {APP_NAME}
           </Link>
           <nav className="hidden gap-1 sm:flex">
             {NAV.map(({ to, label }) => (
