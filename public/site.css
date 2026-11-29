@@ -32,3 +32,47 @@ body { font-family: 'Pretendard', 'Malgun Gothic', system-ui, sans-serif; letter
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 .skeleton { background: linear-gradient(90deg, rgba(148,163,184,.14) 25%, rgba(148,163,184,.28) 50%, rgba(148,163,184,.14) 75%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; border-radius: .75rem; }
 @media (prefers-reduced-motion: reduce) { .rise, .alert-new, .live-dot, .skeleton { animation: none; } }
+
+/* ---------- 움직임: 페이지를 옮겨도 머리글은 그대로 있고 본문만 바뀐다 ---------- */
+/* 전환 사용 선언(@view-transition)은 각 페이지 <head>에 직접 둔다. 외부 CSS에 두면 크롬이 읽기 전에 판단해 전환이 취소된다. */
+#site-header > header { view-transition-name: site-header; }
+.nav-active { view-transition-name: nav-pill; }
+main { view-transition-name: page; }
+
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes fade-in { from { opacity: 0; } }
+::view-transition-old(page) { animation: page-out .12s ease-in both; }
+::view-transition-new(page) { animation: page-in .28s cubic-bezier(.2, .7, .2, 1) .06s both; }
+::view-transition-group(nav-pill) { animation-duration: .28s; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; }
+/* 같은 페이지 안에서 목록·숫자만 바뀔 때는 자리 이동 없이 살짝 겹쳐 넘어간다 */
+.in-page::view-transition-old(page) { animation: page-out .1s ease-in both; }
+.in-page::view-transition-new(page) { animation: fade-in .18s ease-out both; }
+
+/* 누르는 것마다 반응이 있어야 한다 */
+a, button, select, input, summary { transition: background-color .15s, border-color .15s, color .15s, box-shadow .15s, transform .1s, opacity .15s; }
+button:not(:disabled):active, a[class*="rounded"]:active { transform: scale(.97); }
+:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; border-radius: .4rem; }
+#notice-list > li { transition: border-color .15s, box-shadow .2s, transform .2s; }
+#notice-list > li:not(.skeleton):hover { transform: translateY(-1px); box-shadow: 0 6px 20px -10px rgba(15, 23, 42, .25); }
+details > summary { cursor: pointer; }
+details[open] > summary ~ * { animation: rise .2s ease-out both; }
+
+/* 처리 중인 버튼: 글자 옆에 도는 고리 */
+@keyframes spin { to { transform: rotate(360deg); } }
+button.busy { position: relative; color: transparent !important; }
+button.busy::after { content: ''; position: absolute; inset: 0; margin: auto; width: 1.1rem; height: 1.1rem; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .45); border-top-color: #fff; animation: spin .7s linear infinite; }
+
+html { scroll-behavior: smooth; scrollbar-gutter: stable; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  html { scroll-behavior: auto; }
+  details[open] > summary ~ *, button.busy::after { animation: none; }
+}
+
+/* 마감된 공고: 접수 중인 공고와 한눈에 구분되도록 회색으로 가라앉힌다 */
+#notice-list > li.closed { background: #eef1f5; border-color: #e2e8f0; }
+#notice-list > li.closed a, #notice-list > li.closed p, #notice-list > li.closed summary { color: #7b8794; }
+#notice-list > li.closed span[class*="rounded"] { filter: grayscale(1); opacity: .75; }
+#notice-list > li.closed:hover { transform: none; box-shadow: none; }

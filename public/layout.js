@@ -2,15 +2,15 @@
 // auth.js보다 먼저 불러야 한다 (auth.js가 #auth-area, #auth-dialog를 찾는다).
 
 const PAGES = [
-  { key: 'home', href: '/', label: '놓친 금액' },
-  { key: 'notices', href: '/notices.html', label: '공고별 내역' },
-  { key: 'live', href: '/live.html', label: '실시간 알림' },
-  { key: 'pricing', href: '/pricing.html', label: '서비스 소개' },
+  { key: 'home', href: '/', label: '홈' },
+  { key: 'notices', href: '/notices.html', label: '공고' },
+  { key: 'live', href: '/live.html', label: '알림' },
+  { key: 'pricing', href: '/pricing.html', label: '요금' },
 ];
 const current = document.body.dataset.page;
 
 const navLink = (page) => `<a href="${page.href}" class="px-3 py-1.5 rounded-full whitespace-nowrap ${
-  page.key === current ? 'bg-slate-900 text-white font-semibold' : 'text-slate-600 hover:bg-slate-100'}">${page.label}</a>`;
+  page.key === current ? 'nav-active bg-slate-900 text-white font-semibold' : 'text-slate-600 hover:bg-slate-100'}">${page.label}</a>`;
 
 document.querySelector('#site-header').innerHTML = `
   <header class="fixed top-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
@@ -24,17 +24,21 @@ document.querySelector('#site-header').innerHTML = `
     </div>
   </header>`;
 
+// 메뉴에 마우스를 올리면 그 페이지를 미리 받아 둔다. 지원하지 않는 브라우저는 무시한다.
+const speculation = document.createElement('script');
+speculation.type = 'speculationrules';
+speculation.textContent = JSON.stringify({ prefetch: [{ where: { href_matches: '/*' }, eagerness: 'moderate' }] });
+document.head.append(speculation);
+
 document.querySelector('#site-footer').innerHTML = `
   <footer class="border-t border-slate-200 bg-white">
     <div class="max-w-6xl mx-auto px-4 py-5 text-xs text-slate-500 leading-relaxed">
-      <p>데이터 출처: 창업진흥원 K-Startup 오픈API, 기업마당 오픈API (공공데이터포털) 및 각 기관 공지 게시판. 원 출처만 확인하며 robots.txt를 따릅니다.</p>
-      <p class="mt-1">금액은 공고 본문에 명시된 기업당 한도(최대)이며 선정을 보장하지 않습니다. 자격 판정은 참고용이므로 신청 전 공고 원문을 확인하세요.</p>
+      <p>출처: K-Startup·기업마당 오픈API, 기관 공지 게시판 · 금액은 공고에 적힌 기업당 최대 한도이며 선정을 보장하지 않습니다.</p>
     </div>
   </footer>
   <dialog id="auth-dialog" class="rounded-2xl p-0 w-[min(92vw,24rem)] backdrop:bg-slate-900/60">
     <form id="auth-form" class="p-6">
       <h2 id="auth-title" class="text-lg font-extrabold">로그인</h2>
-      <p class="text-xs text-slate-500 mt-0.5">로그인하면 회사 정보가 저장되고, 내 회사 전용 알림 주제가 만들어집니다.</p>
       <label class="block mt-4 text-sm font-semibold text-slate-700">이메일
         <input name="email" type="email" required autocomplete="email" class="field"></label>
       <label class="block mt-3 text-sm font-semibold text-slate-700">비밀번호

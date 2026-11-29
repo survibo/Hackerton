@@ -41,22 +41,40 @@ export const saveProfile = (profile) => write(PROFILE_KEY, profile);
 export const isPaid = () => read(PAID_KEY) === true;
 export const setPaid = (value) => write(PAID_KEY, Boolean(value));
 
+// 같은 조건의 리포트는 잠깐 기억해 둔다. 페이지를 오갈 때마다 다시 받지 않아 화면이 바로 뜬다.
+const REPORT_KEY = 'mg.report';
+const REPORT_TTL_MS = 60_000;
+function recentReport(body) {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(`${REPORT_KEY}.${token ? 'user' : 'guest'}`));
+    return saved?.body === body && Date.now() - saved.at < REPORT_TTL_MS ? saved.report : null;
+  } catch { return null; }
+}
+function rememberReport(body, report) {
+  try { sessionStorage.setItem(`${REPORT_KEY}.${token ? 'user' : 'guest'}`, JSON.stringify({ body, report, at: Date.now() })); } catch { /* 용량 초과면 기억하지 않는다 */ }
+}
+
 /**
  * @param view 'summary'면 공고 목록 없이 숫자만 받는다 (첫 화면용, 응답이 훨씬 작다).
  * @returns {{report, profile}} 실패하면 Error (message는 화면에 보여줄 문구)
  */
 export async function fetchReport({ view = 'full' } = {}) {
   const profile = await loadProfile();
+  const body = JSON.stringify({ ...profile, plan: isPaid() ? 'paid' : 'free', view });
+  const cached = recentReport(body);
+  if (cached) return { report: cached, profile };
   let response;
   try {
     response = await api('/api/report', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ ...profile, plan: isPaid() ? 'paid' : 'free', view }),
+      body,
     });
   } catch {
     throw new Error('서버에 연결하지 못했습니다.');
   }
   if (!response.ok) throw new Error((await response.json()).error ?? '조회에 실패했습니다.');
-  return { report: await response.json(), profile };
+  const report = await response.json();
+  rememberReport(body, report);
+  return { report, profile };
 }

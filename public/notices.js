@@ -1,6 +1,5 @@
 // 공고별 내역: 탭으로 나눈 공고 목록과 판정 근거. 조건 변경, 검색, 정렬을 이 페이지 안에서 한다.
-import { $, count, escapeHtml, formatKrw, windowLabel } from './format.js';
-import { profileLine } from './hero.js';
+import { $, count, escapeHtml, formatKrw, windowLabel, smooth } from './format.js';
 import { mountProfileForm } from './profileForm.js';
 import { fetchReport, isPaid, setPaid } from './session.js';
 
@@ -8,12 +7,12 @@ const PAGE_SIZE = 10; // 목록을 한 번에 보여주는 공고 수
 const ALL_GAPS = '전체';
 
 const TABS = [
-  { key: 'missedFunding', label: '받을 수 있었던 지원금', caption: '모든 조건을 충족했는데 이미 마감된 자금 지원입니다. 신청만 했다면 심사 대상이었습니다.' },
-  { key: 'missedConditional', label: '추가 요건 확인 시', caption: '지역·업력·나이·업종은 충족했고, 투자 유치 실적 같은 추가 요건만 직접 확인하면 되는 마감 공고입니다.' },
-  { key: 'open', label: '지금 신청 가능', caption: '자격을 충족했고 아직 접수 중입니다. 자금 지원을 먼저, 그 안에서는 마감이 가까운 순서입니다.' },
-  { key: 'nearMiss', label: '조건 하나 차이', caption: '조건이 딱 하나 달라서 자격이 안 된 자금 지원입니다. 무엇이 다른지 보여드립니다. 그 조건을 맞출 수 있는지는 공고 원문과 주관기관에 확인하세요.' },
-  { key: 'needsCheck', label: '확인 필요', caption: '공고 본문만으로는 일부 조건을 확인하지 못했습니다. 충족으로 세지 않았습니다.' },
-  { key: 'missedOther', label: '놓친 교육·행사', caption: '자격을 충족했지만 마감된 교육·공간·행사입니다. 금액 합계에는 넣지 않았습니다.' },
+  { key: 'open', label: '지금 신청 가능' },
+  { key: 'nearMiss', label: '조건 하나 차이' },
+  { key: 'needsCheck', label: '확인 필요' },
+  { key: 'missedFunding', label: '받을 수 있었던 지원금' },
+  { key: 'missedConditional', label: '추가 요건 확인 시' },
+  { key: 'missedOther', label: '놓친 교육·행사' },
 ];
 const VERDICT_STYLE = {
   충족: 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200',
@@ -27,8 +26,9 @@ const TYPE_STYLE = {
   상금: 'bg-orange-100 text-orange-700',
   비현금: 'bg-slate-100 text-slate-600',
 };
+const isClosed = (item) => item.daysLeft < 0;
 const SORTERS = {
-  default: null, // 서버가 준 순서
+  default: (a, b) => isClosed(a) - isClosed(b), // 서버가 준 순서를 지키되, 마감된 공고는 접수 중인 공고 뒤로
   amount: (a, b) => (b.notice.maxAmountKrw ?? 0) - (a.notice.maxAmountKrw ?? 0),
   deadline: (a, b) => Math.abs(a.daysLeft) - Math.abs(b.daysLeft),
 };
@@ -47,10 +47,13 @@ const state = {
 // ---------- 목록 한 줄 ----------
 
 const deadlineLabel = (item) =>
-  item.daysLeft < 0 ? `${count(-item.daysLeft)}일 전 마감` : item.daysLeft === 0 ? '오늘 마감' : `마감 D-${item.daysLeft}`;
+  isClosed(item) ? `마감 · ${count(-item.daysLeft)}일 전` : item.daysLeft === 0 ? '오늘 마감' : `마감 D-${item.daysLeft}`;
 
 function checkChips(checks) {
-  return checks.map((check) =>
+  // 충족한 조건을 줄줄이 늘어놓지 않는다. 걸리는 조건만 보여주고, 없으면 한마디로 끝낸다.
+  const open = checks.filter((check) => check.verdict !== '충족');
+  if (!open.length) return `<span class="inline-block rounded-full px-2 py-0.5 text-[11px] font-medium ${VERDICT_STYLE.충족}">조건 충족</span>`;
+  return open.map((check) =>
     `<span class="inline-block rounded-full px-2 py-0.5 text-[11px] font-medium ${VERDICT_STYLE[check.verdict]}" title="${escapeHtml(check.reason)}">${escapeHtml(check.name)} ${escapeHtml(check.verdict)}</span>`).join(' ');
 }
 
@@ -71,41 +74,41 @@ function amountBlock(item) {
   const typeBadge = `<span class="rounded-md px-1.5 py-0.5 text-[11px] font-bold ${TYPE_STYLE[type] ?? 'bg-slate-100 text-slate-500'}">${escapeHtml(type ?? '유형 미확인')}</span>`;
   const amount = notice.maxAmountKrw
     ? `<p class="mt-1 text-lg font-extrabold tabular text-slate-900">${formatKrw(notice.maxAmountKrw)}</p>
-       <p class="text-[11px] text-slate-500">${item.daysLeft < 0 ? '받을 수 있었던 최대 금액' : '받을 수 있는 최대 금액'}</p>`
+       <p class="text-[11px] text-slate-500">최대</p>`
     : `<p class="mt-1 text-sm font-semibold text-slate-400">${type === '비현금' ? '금액 없음' : '금액 미기재'}</p>`;
   return `<div class="sm:w-40 shrink-0 sm:text-right">${typeBadge}${amount}</div>`;
 }
 
 /** 조건 하나 차이인 공고: 무엇이 다른지 한 줄로. */
 function gapLine(item) {
-  if (!item.gap) return '';
-  return `<p class="mt-2 rounded-lg bg-amber-50 text-amber-900 text-xs px-2.5 py-1.5"><b>${escapeHtml(item.gap.name)}만 다릅니다.</b> ${escapeHtml(item.gap.reason ?? '')}</p>`;
+  if (!item.gap?.reason) return ''; // 사유가 가려진 공고는 아래 칩이 같은 내용을 전한다
+  return `<p class="mt-2 rounded-lg bg-amber-50 text-amber-900 text-xs px-2.5 py-1.5"><b>${escapeHtml(item.gap.name)}</b> ${escapeHtml(item.gap.reason ?? '')}</p>`;
 }
 
 function noticeRow(item, index) {
   const { notice } = item;
   const locked = Boolean(item.locked);
   const rounds = item.rounds > 1 ? `<span class="ml-1.5 align-middle rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600">같은 사업 공고 ${item.rounds}건</span>` : '';
-  const deadlineTone = item.daysLeft < 0 ? 'bg-slate-200 text-slate-700' : item.daysLeft <= 7 ? 'bg-[#e5484d] text-white' : 'bg-emerald-100 text-emerald-800';
-  return `<li class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 hover:border-slate-300 hover:shadow-sm transition">
+  const deadlineTone = isClosed(item) ? 'bg-slate-300 text-slate-600' : item.daysLeft <= 7 ? 'bg-[#e5484d] text-white' : 'bg-emerald-100 text-emerald-800';
+  return `<li class="${isClosed(item) ? 'closed' : 'bg-white'} rounded-2xl border border-slate-200 p-4 sm:p-5 hover:border-slate-300 hover:shadow-sm transition">
     <div class="flex flex-col-reverse sm:flex-row sm:items-start gap-2 sm:gap-5">
       <div class="min-w-0 flex-1">
         <a href="${escapeHtml(notice.url)}" target="_blank" rel="noopener" class="font-bold leading-snug hover:underline">${escapeHtml(notice.title)}</a>${rounds}
         <p class="text-xs text-slate-500 mt-1.5">
           <span class="rounded-md px-1.5 py-0.5 font-bold ${deadlineTone}">${deadlineLabel(item)}</span>
-          ${escapeHtml(notice.applyEnd)} · ${escapeHtml(notice.org ?? '')} · 출처 ${escapeHtml(notice.source)}
+          ${escapeHtml(notice.org ?? notice.source)}
         </p>
         ${gapLine(item)}
         <div class="mt-2 flex flex-wrap gap-1">${checkChips(item.checks)}</div>
-        ${item.daysLeft >= 0 ? `<a href="${escapeHtml(notice.url)}" target="_blank" rel="noopener" class="mt-3 inline-block rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-xs font-bold px-3 py-2">공고 원문에서 신청하기 →</a>` : ''}
+        ${!isClosed(item) ? `<a href="${escapeHtml(notice.url)}" target="_blank" rel="noopener" class="mt-3 inline-block rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-xs font-bold px-3 py-2">신청하기 →</a>` : ''}
       </div>
       ${amountBlock(item)}
     </div>
     <div class="relative">
       ${locked
-        ? '<a href="/pricing.html#plans" class="mt-2 inline-block text-xs font-semibold text-slate-500 hover:text-slate-800 hover:underline">🔒 조건별 상세 근거와 공고 원문 인용은 유료 플랜에서 볼 수 있습니다</a>'
-        : `<details class="mt-2" ${index === 0 ? 'open' : ''}>
-             <summary class="cursor-pointer text-xs font-bold text-slate-700 hover:text-slate-900">판정 근거 보기</summary>${detailBlock(item)}
+        ? '<a href="/pricing.html#plans" class="mt-2 inline-block text-xs font-semibold text-slate-500 hover:text-slate-800 hover:underline">🔒 판정 근거 (유료)</a>'
+        : `<details class="mt-2">
+             <summary class="cursor-pointer text-xs font-bold text-slate-700 hover:text-slate-900">판정 근거</summary>${detailBlock(item)}
            </details>`}
     </div>
   </li>`;
@@ -119,8 +122,7 @@ function visibleItems() {
     (!query || `${item.notice.title} ${item.notice.org ?? ''}`.toLowerCase().includes(query))
     && (!state.amountOnly || item.notice.maxAmountKrw)
     && (state.gap === ALL_GAPS || item.gap?.name === state.gap));
-  const sorter = SORTERS[state.sort];
-  return sorter ? [...items].sort(sorter) : items;
+  return [...items].sort(SORTERS[state.sort]);
 }
 
 /** "조건 하나 차이" 탭에서만: 어떤 조건이 다른 공고인지 골라 본다. */
@@ -141,7 +143,6 @@ function tabButton(tab, group) {
 function render() {
   const { report } = state;
   $('#tabs').innerHTML = TABS.map((tab) => tabButton(tab, report[tab.key])).join('');
-  $('#tab-caption').textContent = TABS.find((tab) => tab.key === state.tab).caption;
   $('#gap-filter').innerHTML = gapFilterHtml();
 
   const items = visibleItems();
@@ -152,7 +153,7 @@ function render() {
     : '';
   $('#notice-list').innerHTML = items.length
     ? items.slice(0, state.shown).map(noticeRow).join('') + more
-    : '<li class="bg-white rounded-2xl border border-slate-200 px-5 py-10 text-center text-sm text-slate-500">해당하는 공고가 없습니다. 검색어나 조건을 바꿔 보세요.</li>';
+    : '<li class="bg-white rounded-2xl border border-slate-200 px-5 py-10 text-center text-sm text-slate-500">해당하는 공고가 없습니다.</li>';
 }
 
 /** 목록을 바꾸는 조작은 모두 여기로: 상태를 고치고 처음 쪽부터 다시 그린다. */
@@ -161,15 +162,15 @@ function update(changes) {
   render();
 }
 
-/** 처음 보여줄 탭: 확정 놓침이 없으면 조건부 놓침부터. */
-const firstTab = (report) => (report.missedFunding.count || !report.missedConditional.count ? 'missedFunding' : 'missedConditional');
+/** 처음 보여줄 탭: 지금 신청할 수 있는 공고부터, 비어 있으면 다음 탭. */
+const firstTab = (report) => TABS.find((tab) => report[tab.key].count)?.key ?? TABS[0].key;
 
 async function load() {
   try {
     const { report, profile } = await fetchReport();
     state.report = report;
     state.tab ??= firstTab(report);
-    $('#profile-summary').innerHTML = `${profileLine(profile)}<br>${windowLabel(report.windowDays)} · 공고 ${count(report.scanned)}건 판정`;
+    $('#profile-summary').textContent = `${windowLabel(report.windowDays)} · 공고 ${count(report.scanned)}건`;
     render();
   } catch (error) {
     $('#notice-list').innerHTML = `<li class="bg-white rounded-2xl border border-red-200 px-5 py-8 text-center text-sm text-red-600">${escapeHtml(error.message)}</li>`;
@@ -182,14 +183,14 @@ $('#tabs').addEventListener('click', (event) => {
   const tab = event.target.closest('[data-tab]')?.dataset.tab;
   if (!tab) return;
   history.replaceState(null, '', `?tab=${tab}`);
-  update({ tab, gap: ALL_GAPS });
+  smooth(() => update({ tab, gap: ALL_GAPS }));
 });
 $('#gap-filter').addEventListener('click', (event) => {
   const gap = event.target.closest('[data-gap]')?.dataset.gap;
-  if (gap) update({ gap });
+  if (gap) smooth(() => update({ gap }));
 });
 $('#search').addEventListener('input', (event) => update({ query: event.target.value }));
-$('#sort').addEventListener('change', (event) => update({ sort: event.target.value }));
+$('#sort').addEventListener('change', (event) => smooth(() => update({ sort: event.target.value })));
 $('#amount-only').addEventListener('change', (event) => update({ amountOnly: event.target.checked }));
 $('#notice-list').addEventListener('click', (event) => {
   if (!event.target.closest('[data-more]')) return;

@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>놓친 지원금 · 자격이 됐는데 못 받은 돈을 계산해 드립니다</title>
+  <title>놓친 지원금</title>
   <link rel="stylesheet" href="/vendor/tailwind.css">
   <link rel="stylesheet" href="/site.css">
+  <style>@view-transition { navigation: auto; }</style>
 </head>
 <body class="bg-[#0a0b10] text-slate-900 antialiased" data-page="home">
   <div id="site-header"></div>
@@ -18,18 +19,16 @@
           <span id="data-badge">실제 공고 데이터를 불러오는 중</span>
         </p>
         <div id="hero-result" class="mt-5 min-h-[21rem]">
-          <h1 class="text-3xl md:text-5xl font-extrabold leading-tight">자격이 됐는데 못 받은 돈,<br><span class="loss">얼마인지 알고 계신가요?</span></h1>
+          <h1 class="text-3xl md:text-5xl font-extrabold leading-tight">자격이 됐는데 못 받은 지원금</h1>
           <div class="skeleton h-20 mt-6 max-w-xl"></div>
           <div class="skeleton h-20 mt-4 max-w-2xl"></div>
         </div>
       </div>
 
       <div class="lg:col-span-4 lg:row-span-2 min-w-0 bg-white text-slate-900 rounded-2xl shadow-2xl shadow-black/40 p-5">
-        <h2 class="font-extrabold text-lg">우리 회사로 계산하기</h2>
-        <p class="text-xs text-slate-500 mt-0.5 mb-4">네 가지만 바꾸면 됩니다. 가입은 필요 없습니다.</p>
+        <h2 class="font-extrabold text-lg mb-4">우리 회사 조건</h2>
         <form id="profile-form" class="min-h-[19rem]"></form>
         <p id="form-error" class="mt-2 text-sm text-red-600"></p>
-        <p class="mt-1 text-xs text-slate-500 leading-relaxed">공고에 적힌 기업당 최대 한도를 더한 값이며, 모두 신청해 모두 선정된 경우의 상한입니다. 확정은 모든 조건을 충족한 마감 보조금, 최대는 추가 요건 하나만 맞았다면 받을 수 있었던 금액까지 더한 값입니다.</p>
       </div>
       <div id="hero-chart" class="lg:col-span-8 min-w-0"></div>
     </div>
@@ -37,7 +36,7 @@
 
   <div id="site-footer"></div>
   <script defer src="/vendor/supabase.js"></script>
-  <script type="module" src="/layout.js"></script>
+  <script type="module" src="/layout.js" blocking="render"></script>
   <script type="module" src="/home.js"></script>
   <script type="module" src="/auth.js"></script>
 </body>

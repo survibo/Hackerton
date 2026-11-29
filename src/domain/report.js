@@ -210,9 +210,10 @@ export function buildReport(profile, notices, asOf, windowDays = WINDOW_DAYS) {
 const GROUPS = ['missedFunding', 'missedConditional', 'missedOther', 'open', 'needsCheck', 'nearMiss'];
 
 /** 첫 화면용: 공고 목록을 빼고 숫자만 남긴다 (응답 크기를 줄인다). */
+const OPEN_PREVIEW_COUNT = 3;
 export function withoutItems(report) {
   const summary = { ...report };
-  for (const key of GROUPS) summary[key] = { ...report[key], items: [] };
+  for (const key of GROUPS) summary[key] = { ...report[key], items: key === 'open' ? report[key].items.slice(0, OPEN_PREVIEW_COUNT) : [] };
   return summary;
 }
 

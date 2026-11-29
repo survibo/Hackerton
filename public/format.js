@@ -27,3 +27,16 @@ export function formatKrwShort(amount) {
 
 export const WINDOW_LABEL = { 30: '최근 30일', 90: '최근 90일', 365: '최근 1년' };
 export const windowLabel = (days) => WINDOW_LABEL[days] ?? `최근 ${days}일`;
+
+/**
+ * 화면 일부를 바꿀 때 툭 바뀌지 않고 부드럽게 넘어가게 한다. 지원하지 않는 브라우저에서는 그냥 바꾼다.
+ * @param change 화면을 고치는 함수
+ */
+export function smooth(change) {
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return change();
+  const root = document.documentElement;
+  root.classList.add('in-page');
+  const transition = document.startViewTransition(change);
+  transition.ready.catch(() => {}); // 전환이 건너뛰어져도 화면은 이미 바뀌어 있다
+  transition.finished.catch(() => {}).finally(() => root.classList.remove('in-page'));
+}

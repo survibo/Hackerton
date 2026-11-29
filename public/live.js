@@ -14,8 +14,13 @@ const VERDICT_STYLE = {
 const timeLabel = (iso) => (iso ? new Date(iso).toLocaleTimeString('ko-KR') : '-');
 const intervalLabel = (ms) => (ms >= 60_000 ? `${Math.round(ms / 60_000)}분 간격` : `${Math.round(ms / 1000)}초 간격`);
 
-const checkChips = (checks) => checks.map((check) =>
+// 걸리는 조건만 보여주고, 없으면 한마디로 끝낸다.
+const checkChips = (checks) => {
+  const open = checks.filter((check) => check.verdict !== '충족');
+  if (!open.length) return `<span class="inline-block rounded-full px-2 py-0.5 text-[11px] font-medium ${VERDICT_STYLE.충족}">조건 충족</span>`;
+  return open.map((check) =>
   `<span class="inline-block rounded-full px-2 py-0.5 text-[11px] font-medium ${VERDICT_STYLE[check.verdict]}" title="${escapeHtml(check.reason)}">${escapeHtml(check.name)} ${escapeHtml(check.verdict)}</span>`).join(' ');
+};
 
 function renderWatching(boards, kstartup) {
   // 공식 API도 주기적으로 확인하는 감시 대상이므로 게시판과 같은 목록에 보여준다.
@@ -27,15 +32,15 @@ function renderWatching(boards, kstartup) {
     <div class="min-w-0">
       <a href="${escapeHtml(target.url)}" target="_blank" rel="noopener" class="font-semibold hover:underline">${escapeHtml(target.name)}</a>
       <p class="text-xs ${target.lastError ? 'text-red-600' : 'text-slate-500'}">
-        ${target.lastError ? `확인 실패: ${escapeHtml(target.lastError)}` : `${intervalLabel(target.intervalMs)} · 마지막 확인 ${timeLabel(target.lastCheckedAt)}`}
+        ${target.lastError ? `확인 실패: ${escapeHtml(target.lastError)}` : `${intervalLabel(target.intervalMs)} · ${timeLabel(target.lastCheckedAt)}`}
       </p>
     </div></li>`).join('');
 }
 
 function deliveryLabel(entry) {
-  if (entry.preview) return '등록 전부터 있던 글이라 알림 없이 판정만 함';
-  if (!entry.notified) return '자격 미충족이라 발송하지 않음';
-  if (entry.deliveries.length === 0) return '알림 채널 미설정';
+  if (entry.preview) return '기존 글';
+  if (!entry.notified) return '발송 안 함';
+  if (entry.deliveries.length === 0) return '채널 미설정';
   return entry.deliveries.map((d) => `${d.channel} ${d.ok ? '발송 완료' : '발송 실패'}`).join(', ');
 }
 
@@ -58,9 +63,9 @@ function renderAlerts(allAlerts) {
       <p class="font-extrabold ${sent ? 'text-emerald-800' : ''}">${escapeHtml(entry.alert.title)}</p>
       <a href="${escapeHtml(entry.post.url)}" target="_blank" rel="noopener" class="hover:underline">${escapeHtml(entry.post.title)}</a>
       <div class="mt-1.5 flex flex-wrap gap-1">${checkChips(entry.checks)}</div>
-      <p class="text-xs text-slate-500 mt-1.5">${timeLabel(entry.at)} · ${escapeHtml(entry.source)} · ${entry.error ? '본문을 읽지 못해 판정을 보류했습니다' : deliveryLabel(entry)}</p>
+      <p class="text-xs text-slate-500 mt-1.5">${timeLabel(entry.at)} · ${escapeHtml(entry.source)} · ${entry.error ? '판정 보류' : deliveryLabel(entry)}</p>
     </li>`;
-  }).join('') : '<li class="text-slate-500 text-sm py-6 text-center">아직 새 공고가 없습니다. 새 공고가 올라오면 여기에 표시됩니다.</li>';
+  }).join('') : '<li class="text-slate-500 text-sm py-6 text-center">아직 새 공고가 없습니다.</li>';
   lastAlertAt = newest;
 }
 
@@ -71,20 +76,19 @@ const NTFY_IOS = 'https://apps.apple.com/app/ntfy/id1625396347';
 async function renderChannelHint() {
   const me = await (await api('/api/me')).json();
   if (!me.ntfyTopic) {
-    $('#channel-hint').textContent = '알림 채널이 설정되지 않아 이 화면의 알림 내역에만 표시됩니다.';
+    $('#channel-hint').textContent = '알림 채널 미설정';
     return;
   }
   const topic = escapeHtml(me.ntfyTopic);
-  const owner = me.signedIn ? `${escapeHtml(me.email)} 님 전용 주소입니다.` : '지금은 체험용 공용 주소입니다. 로그인하면 내 회사 전용 주소가 만들어집니다.';
+  const owner = me.signedIn ? '' : ' · 체험용 공용 주소 (로그인하면 전용 주소)';
   $('#channel-hint').innerHTML = `<ol class="space-y-2.5 list-decimal pl-4">
-      <li>무료 알림 앱 <b class="text-white">ntfy</b>를 설치합니다.
+      <li><b class="text-white">ntfy</b> 앱 설치
         <span class="block mt-1"><a href="${NTFY_ANDROID}" target="_blank" rel="noopener" class="underline">안드로이드</a> · <a href="${NTFY_IOS}" target="_blank" rel="noopener" class="underline">아이폰</a></span></li>
-      <li>앱에서 <b class="text-white">+</b>를 누르고 아래 주소를 입력합니다.
+      <li>앱에서 <b class="text-white">+</b> → 주소 입력
         <span class="mt-1 flex items-center gap-2"><code class="rounded bg-white/15 px-2 py-1 text-white">${topic}</code>
         <button id="copy-topic" type="button" class="rounded bg-white text-slate-900 text-xs font-bold px-2 py-1">복사</button></span></li>
-      <li>끝입니다. 자격이 되는 새 공고가 뜨면 알림이 옵니다.</li>
     </ol>
-    <p class="mt-3 text-xs text-slate-400">앱 없이 보려면 <a href="https://ntfy.sh/${topic}" target="_blank" rel="noopener" class="underline">브라우저에서 열기</a>. ${owner}</p>`;
+    <p class="mt-3 text-xs text-slate-400"><a href="https://ntfy.sh/${topic}" target="_blank" rel="noopener" class="underline">브라우저로 보기</a>${owner}</p>`;
   $('#copy-topic').addEventListener('click', async (event) => {
     try { await navigator.clipboard.writeText(me.ntfyTopic); event.target.textContent = '복사됨'; } catch { /* 직접 입력하면 된다 */ }
   });
